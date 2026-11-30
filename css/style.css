@@ -2886,8 +2886,10 @@ h3 .en-text {
     /* Hidden by default. It shows up when its turn comes. */
     opacity: 0;
     visibility: hidden;
-    backface-visibility: hidden;
     transition: opacity 0.55s ease;
+    /* 保留 3D 空间，卡片才能真的转过去 */
+    /* Keep the 3D space alive, so the card really turns over */
+    transform-style: preserve-3d;
 }
 
 /* 当前正在展示的那一张 */
@@ -2903,14 +2905,114 @@ h3 .en-text {
     transition: opacity 0.45s ease;
 }
 
-.hero-ring-card img {
+/* ---- 正面：封面 ---- */
+/* The front: the cover */
+.hero-ring-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    /* 正面朝着观众 */
+    /* The front faces the viewer */
+    transform: rotateY(0deg);
+}
+
+.hero-ring-face img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
+/* ---- 背面：封底 ---- */
+/* The back: the back cover */
+.hero-ring-back {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    /* 背面转过来，正面就看不见了 */
+    /* Turned round, so the front is out of sight */
+    transform: rotateY(180deg);
+    /* 封底用深色，跟封面形成区别 */
+    /* The back cover is dark, so it reads differently from the front */
+    background: linear-gradient(150deg, #14335e 0%, #0d2244 55%, #0a1a33 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* 封底上的内容 */
+.hero-ring-back-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 16px;
+    text-align: center;
+    color: #ffffff;
+}
+
+/* 封底中间那个圆环，像很多书的封底设计 */
+.hero-ring-back-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(245, 166, 35, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #f5c86b;
+    margin-bottom: 2px;
+}
+
+/* 封底上的书名 */
+.hero-ring-back-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.4;
+}
+
+/* 封底上的英文 */
+.hero-ring-back-title .en-text {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #a8c4e2;
+    margin-left: 0;
+    margin-top: 3px;
+    letter-spacing: 0.3px;
+}
+
+.hero-ring-back-title .en-text::before {
+    content: none;
+}
+
+/* 封底上的一句话 */
+.hero-ring-back-note {
+    font-size: 10.5px;
+    color: #7f9cbd;
+    letter-spacing: 0.5px;
+    line-height: 1.6;
+}
+
+/* 封底上的一条横线，像书腰 */
+.hero-ring-back-rule {
+    width: 42px;
+    height: 1px;
+    background: rgba(245, 166, 35, 0.45);
+}
+
 /* 卡片下方的书名标签 */
+/* 标签只在正面朝外时出现，背面时不显示。
+   The label only shows while the front faces the viewer. It is hidden when
+   the back is showing. */
 .hero-ring-label {
     position: absolute;
     left: 0;
@@ -2923,6 +3025,7 @@ h3 .en-text {
     font-weight: 700;
     text-align: center;
     letter-spacing: 0.4px;
+    backface-visibility: hidden;
 }
 
 /* 标签里的英文 */
@@ -2983,7 +3086,7 @@ h3 .en-text {
 
 /* ---- 卡片上的扫光效果 ---- */
 /* The glare that sweeps across a card */
-.hero-ring-card::after {
+.hero-ring-face::after {
     content: "";
     position: absolute;
     top: 0;
@@ -3006,7 +3109,7 @@ h3 .en-text {
     box-shadow: 0 0 38px rgba(245, 166, 35, 0.35), 0 16px 34px rgba(0, 0, 0, 0.45);
 }
 
-.hero-ring-card.is-current:hover::after {
+.hero-ring-card.is-current:hover .hero-ring-face::after {
     left: 200%;
 }
 
@@ -3113,7 +3216,7 @@ h3 .en-text {
         transition: none;
     }
 
-    .hero-ring-card::after {
+    .hero-ring-face::after {
         display: none;
     }
 

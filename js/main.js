@@ -1324,10 +1324,12 @@ function initHeroRing() {
     var degreesPerTurn = 360;
     var totalDegrees = turnsPerBook * degreesPerTurn;
 
-    /* 每度要多少毫秒。数字越大转得越慢。 */
-    /* How many milliseconds each degree takes. The bigger the number, the
-       slower the turn. */
-    var msPerDegree = 42;
+    /* 每度要多少毫秒。数字越大转得越慢。
+       900 度乘以 9 毫秒，大约 8 秒转完一本书。
+       How many milliseconds each degree takes. The bigger the number, the
+       slower the turn. Nine hundred degrees at 9 milliseconds each takes
+       about eight seconds for one book. */
+    var msPerDegree = 9;
 
     var current = 0;
     var angle = 0;
@@ -1375,6 +1377,12 @@ function initHeroRing() {
         fresh.classList.add("is-current");
 
         current = next;
+
+        /* 角度归零，新的一本从正面开始转。
+           这里必须归零，不然角度会一直累加，每到阈值就换一次书。
+           The angle has to be reset here. If it is not, it keeps growing and
+           the book changes every time it reaches the limit. */
+        angle = 0;
 
         if (countLabel) {
             countLabel.innerHTML =
