@@ -944,9 +944,14 @@ function initHeroAnimation() {
         return;
     }
 
-    var heading = banner.querySelector("h2");
-    var paragraph = banner.querySelector("p");
-    var button = banner.querySelector(".btn-primary");
+    /* 只取左栏的文字元素。
+       右边 3D 展示台下面还有一段说明文字，不能把它当介绍段落。
+       Only take the elements from the text column. The caption under the 3D
+       stand is also a <p>, and it must not be treated as the introduction. */
+    var column = banner.querySelector(".hero-text-col") || banner;
+    var heading = column.querySelector("h2");
+    var paragraph = column.querySelector("p");
+    var button = column.querySelector(".btn-primary");
 
     if (heading) { heading.classList.add("hero-animate", "hero-animate-1"); }
     if (paragraph) { paragraph.classList.add("hero-animate", "hero-animate-2"); }
@@ -1005,6 +1010,460 @@ function initSearchHighlight() {
 
 
 /* ==========================================================================
+   第 16 个功能：欢迎区飘落的书页
+   FEATURE 16: THE FALLING PAGES IN THE HERO
+   --------------------------------------------------------------------------
+   欢迎区的背景里飘着一叠书页。每一页从上方慢慢落下，途中左右摇摆，
+   落到底部就消失，然后重新从上面开始。
+   鼠标靠近时书页会被推开一点，像是有人吹了一口气。
+
+   In the background of the hero a stack of book pages is drifting down.
+   Each page falls slowly from the top, sways on its way, vanishes at the
+   bottom and then starts again from the top. When the mouse comes near,
+   the pages are pushed aside, as if somebody had blown on them.
+
+   --------------------------------------------------------------------------
+   这次没有用 canvas，而是用真正的 HTML 元素。
+   这样每张书页都可以有 3D 的翻转和倾斜，看起来更像是真的纸在飘。
+
+   This time there is no canvas. The pages are real HTML elements, so each
+   one can be turned and tilted in three dimensions, and they look more like
+   real paper in the wind.
+   ========================================================================== */
+function initHeroPages() {
+    var layer = document.getElementById("hero-pages");
+
+    if (!layer) {
+        return;
+    }
+
+    /* 用户如果要求减少动态效果，就不飘了。
+       If the visitor asks for reduced motion, nothing falls. */
+    var reduceMotion = window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) {
+        return;
+    }
+
+    var banner = layer.parentNode;
+    var mouse = { x: null, y: null };
+    var pages = [];
+
+    /* 页面的数量跟区块宽度挂钩，窄屏就少放几页。
+       The number of pages follows the width, so a narrow screen gets fewer. */
+    function pageCount() {
+        var width = banner.clientWidth;
+        return Math.round(Math.min(26, Math.max(14, width / 46)));
+    }
+
+    function makePage() {
+        var el = document.createElement("div");
+        el.className = "hero-page";
+
+        /* 每一页的大小和颜色深浅都不一样，看起来才自然。
+           Each page has its own size and depth, so they do not look uniform. */
+        var width = 22 + Math.random() * 20;
+        var height = width * (1.25 + Math.random() * 0.25);
+
+        el.style.width = width + "px";
+        el.style.height = height + "px";
+
+        /* 有一半的书页带卷边。
+           Half of the pages have a turned-up corner. */
+        if (Math.random() > 0.5) {
+            el.className += " is-curl";
+        }
+
+        layer.appendChild(el);
+
+        return {
+            el: el,
+            width: width,
+            height: height,
+            /* 落下的速度，每秒多少像素 */
+            /* The falling speed, in pixels per second */
+            speed: 26 + Math.random() * 34,
+            /* 横向摇摆的幅度和快慢 */
+            /* How far and how fast the page sways */
+            swayAmount: 16 + Math.random() * 26,
+            swaySpeed: 0.25 + Math.random() * 0.4,
+            /* 摇摆的相位，让每张页不同步 */
+            /* The phase of the sway, so no two pages move together */
+            phase: Math.random() * Math.PI * 2,
+            /* 自身转动的角度 */
+            /* The angle the page is turned at */
+            spin: (Math.random() - 0.5) * 34,
+            /* 翻滚的速度 */
+            /* How fast it tumbles */
+            tumble: (Math.random() - 0.5) * 0.4,
+            /* 离左边多远，用来算鼠标的推动 */
+            /* Where it sits on the left, used to work out the push */
+            offsetX: 0,
+            /* 当前横向位置 */
+            /* The current horizontal position */
+            x: 0,
+            /* 当前纵向位置 */
+            /* The current vertical position */
+            y: 0,
+            /* 被鼠标推开后的横向速度 */
+            /* The sideways speed after the mouse pushed it */
+            vx: 0
+        };
+    }
+
+    /* 书页只在左边的那一块区域里飘，右边留给 3D 展示台，
+       这样飘落的纸不会挡住封面。
+       The pages only drift in the area on the left. The right side is kept
+       for the 3D stand, so the falling paper never covers a cover. */
+    function fieldWidth() {
+        var stage = banner.querySelector(".hero-stage");
+        var width = banner.clientWidth;
+
+        if (!stage) {
+            return width;
+        }
+
+        /* 留一点空隙，不要紧贴着展示台。
+           Leave a little gap, so the pages do not crowd the stand. */
+        return Math.max(200, stage.offsetLeft - 40);
+    }
+
+    function build() {
+        /* 先清掉旧的。
+           Clear the old ones first. */
+        pages = [];
+        while (layer.firstChild) {
+            layer.removeChild(layer.firstChild);
+        }
+
+        var count = pageCount();
+        var field = fieldWidth();
+
+        for (var i = 0; i < count; i++) {
+            var page = makePage();
+
+            page.x = Math.random() * field;
+            page.y = Math.random() * banner.clientHeight;
+            page.offsetX = page.x;
+
+            pages.push(page);
+        }
+    }
+
+    /* 鼠标位置是相对整个区块算的。
+       The mouse position is measured against the whole hero. */
+    banner.addEventListener("mousemove", function (event) {
+        var rect = banner.getBoundingClientRect();
+        mouse.x = event.clientX - rect.left;
+        mouse.y = event.clientY - rect.top;
+    });
+
+    banner.addEventListener("mouseleave", function () {
+        mouse.x = null;
+        mouse.y = null;
+    });
+
+    function update(page, width, height, dt) {
+        /* 往下落。
+           Fall downwards. */
+        page.y += page.speed * dt;
+
+        /* 到了底部就从上面重新开始。
+           Once it reaches the bottom it starts again from the top. */
+        if (page.y > height + 140) {
+            page.y = -140 - Math.random() * 200;
+            page.x = Math.random() * fieldWidth();
+            page.offsetX = page.x;
+            page.vx = 0;
+        }
+
+        /* 鼠标把书页推开。
+           The mouse pushes the page aside. */
+        if (mouse.x !== null && mouse.y !== null) {
+            var dx = mouse.x - page.x;
+            var dy = mouse.y - page.y;
+            var distance = Math.sqrt(dx * dx + dy * dy);
+            var reach = 165;
+
+            if (distance < reach && distance > 0) {
+                /* 越近推得越狠。
+                   The closer it is, the harder the push. */
+                var force = (reach - distance) / reach;
+                page.vx += (dx / distance) * force * 260 * dt;
+            }
+        }
+
+        /* 推开的力慢慢消失，书页会荡回原来的位置。
+           The push fades away, so the page drifts back to where it was. */
+        page.vx -= page.vx * 1.6 * dt;
+
+        /* 回到原来的横向位置，再加上左右摇摆。
+           Back to the original position, plus the sway. */
+        var sway = Math.sin(page.phase) * page.swayAmount;
+
+        page.x += (page.offsetX + sway - page.x) * 1.6 * dt;
+        page.x += page.vx * dt;
+
+        /* 不能被推到右边去，因为那里是 3D 展示台。
+           The page must not be pushed over to the right, because the 3D stand
+           of book covers is over there. */
+        var limit = fieldWidth() - page.width;
+
+        if (page.x > limit) {
+            page.x = limit;
+            page.vx = 0;
+        }
+
+        if (page.x < 0) {
+            page.x = 0;
+            page.vx = 0;
+        }
+
+        /* 每页纸自己也在慢慢翻。
+           Each page turns slowly as well. */
+        page.spin += page.tumble * dt;
+    }
+
+    function draw(page) {
+        var tilt = Math.sin(page.phase * 1.3) * 9;
+
+        page.el.style.transform =
+            "translate3d(" + page.x.toFixed(1) + "px, " + page.y.toFixed(1) + "px, 0) " +
+            "rotate(" + page.spin.toFixed(2) + "deg) " +
+            "rotateY(" + tilt.toFixed(2) + "deg)";
+
+        /* 快落到底部时淡出，从顶部重新出现时淡入。
+           It fades out near the bottom and fades in at the top. */
+        var opacity = 0.62;
+
+        if (page.y < 60) {
+            opacity = 0.62 * (page.y + 140) / 200;
+        }
+        if (page.y > 0 && page.y < -60) {
+            opacity = 0;
+        }
+
+        page.el.style.opacity = Math.max(0, Math.min(0.62, opacity)).toFixed(3);
+    }
+
+    var last = 0;
+
+    function animate(now) {
+        /* 算出这一帧过了多久，让速度跟帧率无关。
+           Work out how long this frame took, so the speed does not depend on
+           the frame rate. */
+        if (!last) {
+            last = now;
+        }
+        var dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+
+        var width = banner.clientWidth;
+        var height = banner.clientHeight;
+
+        pages.forEach(function (page) {
+            update(page, width, height, dt);
+            draw(page);
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", build);
+    build();
+    requestAnimationFrame(animate);
+}
+
+
+/* ==========================================================================
+   第 17 个功能：欢迎区的 3D 书封轮转
+   FEATURE 17: THE 3D BOOK COVER TURNER IN THE HERO
+   --------------------------------------------------------------------------
+   欢迎区右边是一个 3D 展示台。十三本书的封面都在上面，一次只显示一本。
+   这一本会自己转起来，转满两圈以后淡出，下一本淡进来接着转。
+   鼠标在上面移动时，这本书会朝鼠标的方向多转一点。
+
+   On the right of the hero there is a 3D stand with all thirteen book covers
+   on it. Only one shows at a time. It turns by itself, and once it has
+   turned twice it fades out and the next one fades in and carries on.
+   When the mouse moves over it, the book turns a little further towards
+   the mouse.
+
+   --------------------------------------------------------------------------
+   一共转两圈半。第一圈是正面朝外，让人看清封面；
+   第二圈转过去是书脊；最后的半圈转回正面，
+   这样换书的时候封面正好又朝外，衔接得很自然。
+
+   It turns two and a half times in all. The first turn shows the front of
+   the cover, the second turn shows the spine, and the last half turn brings
+   the front back, so the new book starts facing outwards and the change
+   looks smooth.
+   ========================================================================== */
+function initHeroRing() {
+    var ring = document.getElementById("hero-ring");
+
+    if (!ring) {
+        return;
+    }
+
+    var cards = ring.querySelectorAll(".hero-ring-card");
+    var progressFill = document.getElementById("hero-ring-progress");
+    var countLabel = document.getElementById("hero-ring-count");
+
+    if (!cards.length) {
+        return;
+    }
+
+    var reduceMotion = window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* 一本书转多少度算一圈。这里转两圈半。 */
+    /* How many degrees make one turn. The book turns two and a half times. */
+    var turnsPerBook = 2.5;
+    var degreesPerTurn = 360;
+    var totalDegrees = turnsPerBook * degreesPerTurn;
+
+    /* 每度要多少毫秒。数字越大转得越慢。 */
+    /* How many milliseconds each degree takes. The bigger the number, the
+       slower the turn. */
+    var msPerDegree = 42;
+
+    var current = 0;
+    var angle = 0;
+    var follow = 0;
+    var target = 0;
+
+    /* 换书的时候用一点淡入淡出，不要硬切。 */
+    /* A little fade when the book changes, so it does not cut. */
+    var fading = false;
+
+    function showCard(index) {
+        cards.forEach(function (card, i) {
+            card.classList.remove("is-current", "is-leaving");
+
+            if (i === index) {
+                card.classList.add("is-current");
+            }
+        });
+
+        /* 换书的时候把角度归零，新的一本从正面开始转。 */
+        /* Reset the angle, so the new book starts facing forwards. */
+        angle = 0;
+
+        if (countLabel) {
+            countLabel.innerHTML =
+                "第 " + (index + 1) + " 本 / " + cards.length +
+                " <span class=\"en-text\">Book " + (index + 1) + " of " + cards.length + "</span>";
+        }
+    }
+
+    function showNext() {
+        var next = (current + 1) % cards.length;
+        var old = cards[current];
+        var fresh = cards[next];
+
+        /* 旧的那张先淡出。 */
+        /* The old one fades out first. */
+        if (old) {
+            old.classList.remove("is-current");
+            old.classList.add("is-leaving");
+        }
+
+        /* 新的那张淡进来。 */
+        /* The new one fades in. */
+        fresh.classList.add("is-current");
+
+        current = next;
+
+        if (countLabel) {
+            countLabel.innerHTML =
+                "第 " + (current + 1) + " 本 / " + cards.length +
+                " <span class=\"en-text\">Book " + (current + 1) + " of " + cards.length + "</span>";
+        }
+
+        /* 等淡出结束，把旧卡的标记清掉。 */
+        /* Clear the old card once the fade has finished. */
+        window.setTimeout(function () {
+            if (old) {
+                old.classList.remove("is-leaving");
+            }
+            fading = false;
+        }, 620);
+    }
+
+    if (reduceMotion) {
+        /* 不喜欢动画的人就只看一本，不转。 */
+        /* People who ask for reduced motion see one still cover. */
+        showCard(0);
+        if (progressFill) {
+            progressFill.style.width = "0%";
+        }
+        return;
+    }
+
+    /* 鼠标在展示台上移动时，书会朝鼠标方向多转一点。 */
+    /* When the mouse moves over the stand, the book turns towards it. */
+    ring.addEventListener("mousemove", function (event) {
+        var rect = ring.getBoundingClientRect();
+        var ratio = (event.clientX - rect.left) / rect.width;
+
+        target = (ratio - 0.5) * 42;
+    });
+
+    ring.addEventListener("mouseleave", function () {
+        target = 0;
+    });
+
+    var last = 0;
+
+    function animate(now) {
+        if (!last) {
+            last = now;
+        }
+
+        /* 这一帧过了多少毫秒。 */
+        /* How many milliseconds this frame took. */
+        var dt = now - last;
+        last = now;
+
+        /* 跟随鼠标的角度慢慢靠近。 */
+        /* The angle that follows the mouse eases towards its target. */
+        follow += (target - follow) * 0.06;
+
+        if (!fading) {
+            /* 自己转的部分。 */
+            /* The part that turns by itself. */
+            angle += dt / msPerDegree;
+
+            /* 转够两圈半就换下一本。 */
+            /* Once it has turned far enough, the next book takes over. */
+            if (angle >= totalDegrees) {
+                fading = true;
+                showNext();
+            }
+        }
+
+        /* 进度条显示这一本转到哪里了。 */
+        /* The progress bar shows how far this book has turned. */
+        if (progressFill) {
+            var done = Math.min(1, angle / totalDegrees);
+            progressFill.style.width = (done * 100).toFixed(1) + "%";
+        }
+
+        /* 把角度写回元素。 */
+        /* Write the angle back to the element. */
+        ring.style.transform = "rotateY(" + (angle + follow).toFixed(2) + "deg)";
+
+        requestAnimationFrame(animate);
+    }
+
+    showCard(0);
+    requestAnimationFrame(animate);
+}
+
+
+/* ==========================================================================
    页面载入时启动所有功能
    RUN EVERYTHING WHEN THE PAGE LOADS
    --------------------------------------------------------------------------
@@ -1050,6 +1509,11 @@ function startEverything() {
     initHeroAnimation();
     initHeaderSearch();
     initSearchHighlight();
+
+    // 欢迎区的飘落书页与 3D 书封轮转
+    // The falling pages and the turning book covers in the hero
+    initHeroPages();
+    initHeroRing();
 }
 
 if (document.readyState === "loading") {

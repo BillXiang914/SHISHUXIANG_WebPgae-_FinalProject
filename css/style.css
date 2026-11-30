@@ -2624,3 +2624,579 @@ h3 .en-text {
     }
 }
 
+/* ==========================================================================
+   第 21 部分：首页欢迎区改版（3D 书卡环 + 粒子网络 + 流动光晕）
+   PART 21: THE REBUILT HOME PAGE HERO (3D BOOK RING + PARTICLE FIELD + AURORA)
+
+   --------------------------------------------------------------------------
+   这一部分把欢迎区从"白底板压在静态图片上"改成：
+     左边是标题、介绍和按钮，
+     右边是一个会转的 3D 书卡环（用真实的书籍封面），
+     背景是缓慢漂移的蓝色光晕和一层粒子网络。
+
+   This part rebuilds the hero. Instead of white panels sitting on a static
+   picture, the left side now carries the heading, the introduction and the
+   button, while the right side holds a slowly turning 3D ring of book covers
+   (the real covers), over a drifting blue aurora and a field of particles.
+
+   --------------------------------------------------------------------------
+   动效来自两份参考：
+     animated GALLERY 1.html  → 极光背景 + 粒子连线 + 3D 卡片环
+     ANIMATED GALLERY.html     → 星云背景 + 粒子拖尾 + 玻璃拟态卡片
+   动效的思路借用了，但配色换成本站的主蓝和金色，文字全部换成中英双语。
+
+   The motion ideas come from the two reference pages, but the colours are
+   the site's own blue and gold, and every word is bilingual.
+   ========================================================================== */
+
+/* ---- 欢迎区容器：改成两栏，并铺上深色渐变底 ---- */
+/* The hero becomes a two-column panel on a deep gradient */
+.section-banner {
+    position: relative;
+    overflow: hidden;
+    /* 深蓝到近黑的渐变，衬托 3D 书卡和粒子  */
+    /* A deep blue gradient, so the 3D cards and the particles stand out */
+    background:
+        radial-gradient(120% 90% at 78% 40%, rgba(42, 127, 212, 0.34) 0%, rgba(42, 127, 212, 0) 62%),
+        radial-gradient(90% 80% at 12% 88%, rgba(245, 166, 35, 0.14) 0%, rgba(245, 166, 35, 0) 58%),
+        linear-gradient(140deg, #0d2c52 0%, #0a1f3d 52%, #07172e 100%);
+    background-image:
+        radial-gradient(120% 90% at 78% 40%, rgba(42, 127, 212, 0.34) 0%, rgba(42, 127, 212, 0) 62%),
+        radial-gradient(90% 80% at 12% 88%, rgba(245, 166, 35, 0.14) 0%, rgba(245, 166, 35, 0) 58%),
+        linear-gradient(140deg, #0d2c52 0%, #0a1f3d 52%, #07172e 100%);
+    border-left: none;
+    padding: 46px 40px;
+    border-radius: var(--radius);
+    /* 给内部的绝对定位元素一个定位基准  */
+    /* A positioning context for the absolutely placed children */
+    isolation: isolate;
+    min-height: 460px;
+}
+
+/* ---- 背景光晕：三个色块缓慢漂移 ---- */
+/* The aurora: three soft blobs drifting slowly behind everything */
+.hero-aurora {
+    position: absolute;
+    inset: -20%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.hero-aurora-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.5;
+    animation: heroAuroraDrift 26s infinite alternate ease-in-out;
+}
+
+.hero-aurora-blob:nth-child(1) {
+    width: 420px;
+    height: 420px;
+    background: rgba(42, 127, 212, 0.55);
+    top: -8%;
+    left: 52%;
+    animation-duration: 42s;
+}
+
+.hero-aurora-blob:nth-child(2) {
+    width: 340px;
+    height: 340px;
+    background: rgba(28, 98, 168, 0.45);
+    bottom: -12%;
+    right: 6%;
+    animation-duration: 52s;
+    animation-delay: -6s;
+}
+
+.hero-aurora-blob:nth-child(3) {
+    width: 260px;
+    height: 260px;
+    background: rgba(245, 166, 35, 0.20);
+    bottom: 4%;
+    left: 4%;
+    animation-duration: 36s;
+    animation-delay: -11s;
+    opacity: 0.35;
+}
+
+@keyframes heroAuroraDrift {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(60px, 42px) scale(1.18);
+    }
+}
+
+/* ---- 粒子画布：铺满整个欢迎区 ---- */
+/* The particle canvas covers the whole hero */
+.hero-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+
+/* ---- 主体：左右两栏 ---- */
+/* The body: text on the left, the 3D ring on the right */
+.hero-layout {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+/* ---- 左栏：标题、介绍、按钮 ---- */
+.hero-text-col {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 620px;
+}
+
+/* 标题：白色，去掉原来的白底板和蓝线 */
+.hero-text-col h2 {
+    background-color: transparent;
+    border-left: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+    margin-bottom: 18px;
+    color: #ffffff;
+    font-size: 40px;
+    line-height: 1.35;
+    font-weight: 700;
+    /* 文字上的柔光，让白字在深蓝底上更有层次 */
+    /* A soft glow, so the white heading has some depth on the dark blue */
+    text-shadow: 0 2px 18px rgba(42, 127, 212, 0.45);
+}
+
+/* 标题里的英文：金色，和中文形成层次 */
+.hero-text-col h2 .en-text {
+    color: #f5c86b;
+    font-weight: 700;
+}
+
+/* 介绍段落：去掉白底板，改为半透明玻璃块 */
+.hero-text-col p {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-left: 3px solid rgba(245, 166, 35, 0.85);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    box-shadow: none;
+    padding: 16px 20px;
+    max-width: none;
+    margin-bottom: 24px;
+    color: #e8f1fb;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-weight: 400;
+    font-size: 16.5px;
+    line-height: 1.95;
+    /* 玻璃块的模糊效果 */
+    /* The blur that makes the panel read as glass */
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+/* 段落里的英文：稍微淡一点 */
+.hero-text-col p .en-text {
+    color: #b9cde4;
+    font-weight: 400;
+}
+
+/* ---- 按钮：保留"我要登记交换"，改成金色实心 ---- */
+/* The button keeps its link to contact.html and becomes a solid gold */
+.hero-text-col .btn-primary {
+    position: relative;
+    z-index: 4;
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: #2a1c05;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 30px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(245, 166, 35, 0.32);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.hero-text-col .btn-primary:hover {
+    background-color: #ffc04d;
+    color: #2a1c05;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(245, 166, 35, 0.45);
+}
+
+/* 按钮里的英文：跟中文一个颜色 */
+.hero-text-col .btn-primary .en-text {
+    color: inherit;
+    font-weight: 700;
+}
+
+/* 按钮里的分隔点：在深色按钮上看不清，换成浅色 */
+.hero-text-col .btn-primary .en-text::before {
+    color: rgba(42, 28, 5, 0.45);
+}
+
+/* ---- 右栏：3D 书卡环 ---- */
+/* The right column: the 3D ring of book covers */
+.hero-stage {
+    flex: 0 0 auto;
+    width: 340px;
+    height: 460px;
+    position: relative;
+    /* 透视，让卡片有立体感 */
+    /* The perspective that gives the cards their depth */
+    perspective: 1000px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 3D 卡片会往外凸出一点，这里留出余量，避免被欢迎区裁掉。
+       The 3D cards stick out a little, so this gives them room and keeps the
+       hero from cutting them off. */
+    overflow: visible;
+}
+
+/* ---- 3D 展示台：一次只展示一本书，转两圈后换下一本 ---- */
+/* The 3D stand: one book at a time, turning twice before the next one */
+.hero-ring {
+    position: relative;
+    width: 200px;
+    height: 276px;
+    /* 保留 3D 空间，子元素的 rotateY 才有意义 */
+    /* Keep the 3D space alive, so the children's rotateY means something */
+    transform-style: preserve-3d;
+    perspective: 900px;
+    will-change: transform;
+}
+
+/* 单张书卡：所有 13 本都放在里面，靠 JavaScript 切换 */
+.hero-ring-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+    /* 默认藏起来，轮到它的时候才显示 */
+    /* Hidden by default. It shows up when its turn comes. */
+    opacity: 0;
+    visibility: hidden;
+    backface-visibility: hidden;
+    transition: opacity 0.55s ease;
+}
+
+/* 当前正在展示的那一张 */
+.hero-ring-card.is-current {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 正在退场的那一张 */
+.hero-ring-card.is-leaving {
+    opacity: 0;
+    visibility: visible;
+    transition: opacity 0.45s ease;
+}
+
+.hero-ring-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* 卡片下方的书名标签 */
+.hero-ring-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 30px 12px 12px;
+    background: linear-gradient(to top, rgba(5, 15, 30, 0.95) 0%, rgba(5, 15, 30, 0) 100%);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.4px;
+}
+
+/* 标签里的英文 */
+.hero-ring-label .en-text {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: #a8c4e2;
+    margin-left: 0;
+    margin-top: 1px;
+}
+
+/* 标签前面的分隔点单独处理 */
+.hero-ring-label .en-text::before {
+    content: none;
+}
+
+/* 进度条：显示这一本书转到哪里了 */
+.hero-ring-progress {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -16px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+
+/* 进度条里走的那一段 */
+.hero-ring-progress-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--color-secondary), #ffd07a);
+}
+
+/* 书名的编号：第几本 */
+.hero-ring-count {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* 编号在展示台的上方，不要被书卡压住 */
+    /* Above the stand, so the card does not cover it */
+    top: 18px;
+    text-align: center;
+    color: #8fb0d4;
+    font-size: 11.5px;
+    letter-spacing: 1.2px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 编号里的分隔点 */
+.hero-ring-count .en-text::before {
+    color: rgba(245, 166, 35, 0.55);
+}
+
+/* ---- 卡片上的扫光效果 ---- */
+/* The glare that sweeps across a card */
+.hero-ring-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.26) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: skewX(-22deg);
+    transition: left 0.75s ease;
+    pointer-events: none;
+}
+
+.hero-ring-card.is-current:hover {
+    border-color: rgba(245, 166, 35, 0.9);
+    box-shadow: 0 0 38px rgba(245, 166, 35, 0.35), 0 16px 34px rgba(0, 0, 0, 0.45);
+}
+
+.hero-ring-card.is-current:hover::after {
+    left: 200%;
+}
+
+/* ---- 环下方的说明文字 ---- */
+/* The small caption under the ring */
+.hero-stage-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* 往下挪，让它离开进度条，不会盖住封面 */
+    /* Pushed down, so it sits clear of the progress bar */
+    bottom: -62px;
+    text-align: center;
+    color: #9fb8d4;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.hero-stage-caption .en-text {
+    color: #7f9cbd;
+    font-size: 0.92em;
+}
+
+.hero-stage-caption .en-text::before {
+    color: rgba(245, 166, 35, 0.6);
+}
+
+/* ==========================================================================
+   欢迎区在手机和平板上的适配
+   RESPONSIVE RULES FOR THE HERO
+   ========================================================================== */
+
+/* 平板：两栏变上下，3D 环缩到中间 */
+@media screen and (max-width: 900px) {
+    .section-banner {
+        padding: 36px 26px;
+        min-height: 0;
+    }
+
+    .hero-layout {
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 30px;
+    }
+
+    .hero-text-col {
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .hero-text-col h2 {
+        font-size: 32px;
+    }
+
+    .hero-text-col p {
+        text-align: left;
+    }
+
+    .hero-stage {
+        width: 300px;
+        height: 340px;
+    }
+
+    .hero-ring {
+        width: 170px;
+        height: 235px;
+    }
+}
+
+/* 小手机：3D 环再缩小，标题再小一点 */
+@media screen and (max-width: 560px) {
+    .section-banner {
+        padding: 30px 18px;
+    }
+
+    .hero-text-col h2 {
+        font-size: 25px;
+        line-height: 1.45;
+    }
+
+    .hero-text-col p {
+        font-size: 15px;
+        padding: 13px 16px;
+    }
+
+    .hero-stage {
+        width: 250px;
+        height: 280px;
+    }
+
+    .hero-ring {
+        width: 140px;
+        height: 194px;
+    }
+}
+
+/* ==========================================================================
+   不想看动画的用户：全部关掉
+   RESPECT REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    .hero-aurora-blob,
+    .hero-ring-card {
+        transition: none;
+    }
+
+    .hero-ring-card::after {
+        display: none;
+    }
+
+    .hero-text-col .btn-primary {
+        transition: none;
+    }
+
+    .hero-text-col .btn-primary:hover {
+        transform: none;
+    }
+}
+
+/* ==========================================================================
+   第 22 部分：欢迎区的飘落书页
+   PART 22: THE FALLING PAGES IN THE HERO
+   --------------------------------------------------------------------------
+   背景里不再是一张连线网络，改成一叠缓缓飘落的书页。
+   每一页都是一张半透明的书页剪影，从上方飘下来，途中左右轻轻摇摆，
+   落到底部就消失。鼠标靠近时，书页会被推开一点，像是有人吹了一口气。
+
+   The background is no longer a network of connecting lines. It is now a
+   slow fall of book pages. Each one is a translucent page shape drifting
+   down from the top, swaying gently on its way, and vanishing at the
+   bottom. When the mouse comes near, the pages are pushed aside, as if
+   somebody had blown on them.
+   ========================================================================== */
+
+/* ---- 画布铺满整个欢迎区 ---- */
+/* The canvas covers the whole hero */
+.hero-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ---- 飘落书页的图层 ---- */
+/* The layer the falling pages live in */
+.hero-pages {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* 单张书页 */
+.hero-page {
+    position: absolute;
+    top: -140px;
+    width: 30px;
+    height: 40px;
+    opacity: 0;
+    /* 用 CSS 画一张纸的形状：白底 + 一条装订线 */
+    /* A sheet of paper drawn in CSS: a pale fill with a spine on one side */
+    background-image:
+        linear-gradient(to right, rgba(245, 166, 35, 0.85) 0 3px, rgba(255, 255, 255, 0) 3px),
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.30) 0 1px,
+            rgba(255, 255, 255, 0) 1px 9px
+        );
+    background-position: 0 0, 0 8px;
+    background-repeat: no-repeat, no-repeat;
+    background-size: 100% 100%, 78% 62%;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 2px 4px 4px 2px;
+    /* 纸面本身也有一层淡白，这样在深蓝底上能看见 */
+    /* A faint white wash over the paper, so it can be seen on the dark blue */
+    box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.16);
+    will-change: transform, opacity;
+}
+
+/* 一张翻卷的书页：右下角带卷边 */
+.hero-page.is-curl {
+    border-radius: 2px 4px 4px 2px;
+    /* 卷起来的角 */
+    /* The turned-up corner */
+    box-shadow: 6px 6px 0 -4px rgba(255, 255, 255, 0.10);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-page {
+        display: none;
+    }
+}

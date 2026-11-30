@@ -25,7 +25,7 @@
     <!-- 网站图标  |  Favicon -->
     <link rel="shortcut icon" href="images/logo.jpg?v=13" type="image/x-icon">
     <!-- 外部样式表  |  External Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=13">
+    <link rel="stylesheet" href="css/style.css?v=22">
 </head>
 
 <body>
@@ -61,23 +61,136 @@
     <main class="main-content">
 
         <!-- --------------------------------------------------------------
-             功能块 2-1：欢迎区
+             功能块 2-1：欢迎区（3D 书封轮转 + 飘落书页）
              FEATURE BLOCK 2-1: HERO / BANNER SECTION
+             --------------------------------------------------------------
+               左边是标题、介绍和"我要登记交换"按钮。
+               右边是一个 3D 展示台，十三本书的封面都在上面，
+               一次只显示一本，转满两圈半以后换成下一本。
+               背景里飘着一叠书页。
+               The text sits on the left. On the right there is a 3D stand with
+               all thirteen covers on it: one shows at a time, turns twice and
+               a half, and then the next one takes over. Book pages drift in
+               the background.
              -------------------------------------------------------------- -->
         <section class="section-banner">
-            <!-- 大标题  |  Main Heading -->
-            <h2>让书在校园里继续流动 <span class="en-text">Let Books Keep Flowing on Campus</span></h2>
 
-            <!-- 介绍段落（黑体加粗）  |  Introductory Paragraph (bold Heiti) -->
-            <p>
-                拾书巷是一个面向本校学生的二手书交换信息站。
-                <span class="en-text">Shishuxiang is a second-hand book exchange platform built by and for students on this campus.</span><br>
-                这里有大家用过的教材、课外读物和各类工具书，一本书看完不再是闲置，交到下一个需要的人手里。
-                <span class="en-text">Browse textbooks, course readers and reference books that other students have finished with, and pass them on to whoever needs them next.</span>
-            </p>
+            <!-- 背景光晕  |  The drifting aurora -->
+            <div class="hero-aurora" aria-hidden="true">
+                <div class="hero-aurora-blob"></div>
+                <div class="hero-aurora-blob"></div>
+                <div class="hero-aurora-blob"></div>
+            </div>
 
-            <!-- 行动请求按钮  |  Call to Action Button -->
-            <a href="contact.html" class="btn-primary">我要登记交换 <span class="en-text">Register an Exchange</span></a>
+            <!-- 飘落的书页（由 JavaScript 创建）  |  The falling pages -->
+            <div class="hero-pages" id="hero-pages" aria-hidden="true"></div>
+
+            <div class="hero-layout">
+
+                <!-- ---------------- 左栏：文字  |  LEFT: THE TEXT ---------------- -->
+                <div class="hero-text-col">
+
+                    <!-- 大标题  |  Main Heading -->
+                    <h2>让书在校园里继续流动 <span class="en-text">Let Books Keep Flowing on Campus</span></h2>
+
+                    <!-- 介绍段落  |  Introductory Paragraph -->
+                    <p>
+                        拾书巷是一个面向本校学生的二手书交换信息站。
+                        <span class="en-text">Shishuxiang is a second-hand book exchange platform built by and for students on this campus.</span><br>
+                        这里有大家用过的教材、课外读物和各类工具书，一本书看完不再是闲置，交到下一个需要的人手里。
+                        <span class="en-text">Browse textbooks, course readers and reference books that other students have finished with, and pass them on to whoever needs them next.</span>
+                    </p>
+
+                    <!--
+                      行动请求按钮（链接到留言板）
+                      Call to Action Button (links to the message board)
+                    -->
+                    <a href="contact.html" class="btn-primary">我要登记交换 <span class="en-text">Register an Exchange</span></a>
+                </div>
+
+                <!-- ---------------- 右栏：3D 展示台  |  RIGHT: THE 3D STAND ---------------- -->
+                <div class="hero-stage">
+                    <div class="hero-ring" id="hero-ring">
+                        <!--
+                          十三本书的封面都放在这里，一次只显示一本。
+                          这一本转满两圈，就换成下一本。
+                          All thirteen covers are here. Only one shows at a time.
+                          When it has turned twice, the next one takes over.
+                        -->
+                        <div class="hero-ring-card" data-book="活着">
+                            <img src="images/活着.jpg?v=21" alt="《活着》封面 Cover of To Live">
+                            <span class="hero-ring-label">活着 <span class="en-text">To Live</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="小王子">
+                            <img src="images/小王子.jpg?v=21" alt="《小王子》封面 Cover of The Little Prince">
+                            <span class="hero-ring-label">小王子 <span class="en-text">The Little Prince</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="人类简史">
+                            <img src="images/人类简史.jpg?v=21" alt="《人类简史》封面 Cover of Sapiens">
+                            <span class="hero-ring-label">人类简史 <span class="en-text">Sapiens</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="平凡的世界">
+                            <img src="images/平凡的世界.jpg?v=21" alt="《平凡的世界》封面 Cover of The Ordinary World">
+                            <span class="hero-ring-label">平凡的世界 <span class="en-text">The Ordinary World</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="人间失格">
+                            <img src="images/人间失格.jpg?v=21" alt="《人间失格》封面 Cover of No Longer Human">
+                            <span class="hero-ring-label">人间失格 <span class="en-text">No Longer Human</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="追风筝的人">
+                            <img src="images/追风筝的人.jpg?v=21" alt="《追风筝的人》封面 Cover of The Kite Runner">
+                            <span class="hero-ring-label">追风筝的人 <span class="en-text">The Kite Runner</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="乡土中国">
+                            <img src="images/乡土中国.jpg?v=21" alt="《乡土中国》封面 Cover of From the Soil">
+                            <span class="hero-ring-label">乡土中国 <span class="en-text">From the Soil</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="消费社会">
+                            <img src="images/消费社会.jpg?v=21" alt="《消费社会》封面 Cover of The Consumer Society">
+                            <span class="hero-ring-label">消费社会 <span class="en-text">The Consumer Society</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="国家与社会">
+                            <img src="images/国家与社会.jpg?v=21" alt="《国家与社会》封面 Cover of The Nation and Society">
+                            <span class="hero-ring-label">国家与社会 <span class="en-text">The Nation and Society</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="高等数学">
+                            <img src="images/高等数学.jpg?v=21" alt="《高等数学》封面 Cover of Advanced Mathematics">
+                            <span class="hero-ring-label">高等数学 <span class="en-text">Advanced Mathematics</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="数据结构">
+                            <img src="images/数据结构.jpg?v=21" alt="《数据结构》封面 Cover of Data Structures">
+                            <span class="hero-ring-label">数据结构 <span class="en-text">Data Structures</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="计算机网络">
+                            <img src="images/计算机网络.jpg?v=21" alt="《计算机网络》封面 Cover of Computer Networks">
+                            <span class="hero-ring-label">计算机网络 <span class="en-text">Computer Networks</span></span>
+                        </div>
+                        <div class="hero-ring-card" data-book="普通物理">
+                            <img src="images/普通物理.jpg?v=21" alt="《普通物理》封面 Cover of General Physics">
+                            <span class="hero-ring-label">普通物理 <span class="en-text">General Physics</span></span>
+                        </div>
+
+                        <!-- 转到哪里了：一个小进度条 -->
+                        <!-- How far it has turned: a small progress bar -->
+                        <div class="hero-ring-progress" aria-hidden="true">
+                            <span class="hero-ring-progress-fill" id="hero-ring-progress"></span>
+                        </div>
+                    </div>
+
+                    <!-- 第几本 -->
+                    <!-- Which book it is -->
+                    <p class="hero-ring-count" id="hero-ring-count">
+                        第 1 本 / 13
+                        <span class="en-text">Book 1 of 13</span>
+                    </p>
+
+                    <p class="hero-stage-caption">
+                        13 本书正在流转
+                        <span class="en-text">13 books are circulating</span>
+                    </p>
+                </div>
+
+            </div>
         </section>
 
         <!-- --------------------------------------------------------------
@@ -392,7 +505,7 @@
     </footer>
 
     <!-- 交互脚本  |  The interaction script -->
-    <script src="js/main.js?v=13" defer></script>
+    <script src="js/main.js?v=21" defer></script>
 
 </body>
 
