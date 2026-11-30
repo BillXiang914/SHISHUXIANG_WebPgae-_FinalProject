@@ -1281,24 +1281,29 @@ function initHeroPages() {
    FEATURE 17: THE 3D BOOK COVER TURNER IN THE HERO
    --------------------------------------------------------------------------
    欢迎区右边是一个 3D 展示台。十三本书的封面都在上面，一次只显示一本。
-   这一本会自己转起来，转满两圈以后淡出，下一本淡进来接着转。
+   这一本会自己转起来，转满两圈半以后换成下一本。
    鼠标在上面移动时，这本书会朝鼠标的方向多转一点。
 
    On the right of the hero there is a 3D stand with all thirteen book covers
    on it. Only one shows at a time. It turns by itself, and once it has
-   turned twice it fades out and the next one fades in and carries on.
+   turned twice and a half the next one takes over.
    When the mouse moves over it, the book turns a little further towards
    the mouse.
 
    --------------------------------------------------------------------------
-   一共转两圈半。第一圈是正面朝外，让人看清封面；
-   第二圈转过去是书脊；最后的半圈转回正面，
-   这样换书的时候封面正好又朝外，衔接得很自然。
+   换书的时候不能停，也不能跳。
+   这里让每一张书卡自己转，记录它自己的角度。交接的时候，
+   新的一张从旧的那张停下的角度接着转，所以转动是连续的，
+   中间没有停顿，也没有角度上的跳变。
+   两张卡在交接的瞬间重叠在一起，慢慢淡入淡出，
+   看上去就像同一本书翻过去变成了另一本。
 
-   It turns two and a half times in all. The first turn shows the front of
-   the cover, the second turn shows the spine, and the last half turn brings
-   the front back, so the new book starts facing outwards and the change
-   looks smooth.
+   The turn never stops and never jumps when the book changes.
+   Each card turns on its own and keeps its own angle. When the books are
+   handed over, the new card picks up from exactly the angle where the old
+   one stopped, so the rotation is continuous, with no pause and no jump.
+   The two cards overlap for a moment and fade in and out, so it looks like
+   one book turning into another.
    ========================================================================== */
 function initHeroRing() {
     var ring = document.getElementById("hero-ring");
@@ -1331,42 +1336,49 @@ function initHeroRing() {
        about eight seconds for one book. */
     var msPerDegree = 9;
 
+    /* 每一张卡自己的角度。 */
+    /* The angle of each card on its own. */
+    var angles = [];
+
+    /* 每一张卡开始转的时候的角度，用来算进度条。 */
+    /* The angle each card started from, used for the progress bar. */
+    var starts = [];
+
+    /* 当前是第几本。 */
+    /* Which book is showing now. */
     var current = 0;
-    var angle = 0;
+
+    /* 鼠标带来的那一点偏移。 */
+    /* The little extra angle the mouse brings in. */
     var follow = 0;
     var target = 0;
 
-    /* 换书的时候用一点淡入淡出，不要硬切。 */
-    /* A little fade when the book changes, so it does not cut. */
-    var fading = false;
-
-    function showCard(index) {
-        cards.forEach(function (card, i) {
-            card.classList.remove("is-current", "is-leaving");
-
-            if (i === index) {
-                card.classList.add("is-current");
-            }
-        });
-
-        /* 换书的时候把角度归零，新的一本从正面开始转。 */
-        /* Reset the angle, so the new book starts facing forwards. */
-        angle = 0;
-
-        if (countLabel) {
-            countLabel.innerHTML =
-                "第 " + (index + 1) + " 本 / " + cards.length +
-                " <span class=\"en-text\">Book " + (index + 1) + " of " + cards.length + "</span>";
-        }
+    for (var i = 0; i < cards.length; i++) {
+        angles[i] = 0;
+        starts[i] = 0;
     }
 
+    function updateCount() {
+        if (!countLabel) {
+            return;
+        }
+
+        countLabel.innerHTML =
+            "第 " + (current + 1) + " 本 / " + cards.length +
+            " <span class=\"en-text\">Book " + (current + 1) + " of " + cards.length + "</span>";
+    }
+
+    /* 换到下一本。新的一张从旧的那张停下的角度接着转，
+       所以转动是连续的，中间没有停顿。
+       Move on to the next book. The new card picks up from exactly the angle
+       where the old one stopped, so the rotation stays continuous. */
     function showNext() {
         var next = (current + 1) % cards.length;
         var old = cards[current];
         var fresh = cards[next];
 
-        /* 旧的那张先淡出。 */
-        /* The old one fades out first. */
+        /* 旧的那张开始淡出。 */
+        /* The old one starts to fade out. */
         if (old) {
             old.classList.remove("is-current");
             old.classList.add("is-leaving");
@@ -1376,19 +1388,14 @@ function initHeroRing() {
         /* The new one fades in. */
         fresh.classList.add("is-current");
 
+        /* 接着旧的那张的角度继续转，一度都不差。
+           Carry on from the angle the old one stopped at, to the degree. */
+        angles[next] = angles[current];
+        starts[next] = angles[next];
+
         current = next;
 
-        /* 角度归零，新的一本从正面开始转。
-           这里必须归零，不然角度会一直累加，每到阈值就换一次书。
-           The angle has to be reset here. If it is not, it keeps growing and
-           the book changes every time it reaches the limit. */
-        angle = 0;
-
-        if (countLabel) {
-            countLabel.innerHTML =
-                "第 " + (current + 1) + " 本 / " + cards.length +
-                " <span class=\"en-text\">Book " + (current + 1) + " of " + cards.length + "</span>";
-        }
+        updateCount();
 
         /* 等淡出结束，把旧卡的标记清掉。 */
         /* Clear the old card once the fade has finished. */
@@ -1396,14 +1403,14 @@ function initHeroRing() {
             if (old) {
                 old.classList.remove("is-leaving");
             }
-            fading = false;
-        }, 620);
+        }, 1250);
     }
 
     if (reduceMotion) {
         /* 不喜欢动画的人就只看一本，不转。 */
         /* People who ask for reduced motion see one still cover. */
-        showCard(0);
+        cards[0].classList.add("is-current");
+        updateCount();
         if (progressFill) {
             progressFill.style.width = "0%";
         }
@@ -1439,36 +1446,44 @@ function initHeroRing() {
         /* The angle that follows the mouse eases towards its target. */
         follow += (target - follow) * 0.06;
 
-        if (!fading) {
-            /* 自己转的部分。 */
-            /* The part that turns by itself. */
-            angle += dt / msPerDegree;
+        /* 当前这一张继续转。 */
+        /* The current card keeps turning. */
+        angles[current] += dt / msPerDegree;
 
-            /* 转够两圈半就换下一本。 */
-            /* Once it has turned far enough, the next book takes over. */
-            if (angle >= totalDegrees) {
-                fading = true;
-                showNext();
-            }
+        /* 转够两圈半就换下一本。 */
+        /* Once it has turned far enough, the next book takes over. */
+        if (angles[current] - starts[current] >= totalDegrees) {
+            showNext();
         }
 
         /* 进度条显示这一本转到哪里了。 */
         /* The progress bar shows how far this book has turned. */
         if (progressFill) {
-            var done = Math.min(1, angle / totalDegrees);
+            var done = Math.min(1, (angles[current] - starts[current]) / totalDegrees);
             progressFill.style.width = (done * 100).toFixed(1) + "%";
         }
 
-        /* 把角度写回元素。 */
-        /* Write the angle back to the element. */
-        ring.style.transform = "rotateY(" + (angle + follow).toFixed(2) + "deg)";
+        /* 把每一张卡的角度写回元素。
+           只有当前这张在转，其余的停在交接时的角度上，
+           慢慢淡出，这样交接的时候看上去才连贯。
+           Write every card's angle back to the element. Only the current one
+           is turning; the others stay where the handover left them and fade
+           away slowly, so the change looks continuous. */
+        for (var i = 0; i < cards.length; i++) {
+            cards[i].style.transform =
+                "rotateY(" + (angles[i] + follow).toFixed(2) + "deg)";
+        }
 
         requestAnimationFrame(animate);
     }
 
-    showCard(0);
+    cards[0].classList.add("is-current");
+    updateCount();
     requestAnimationFrame(animate);
 }
+
+
+
 
 
 /* ==========================================================================

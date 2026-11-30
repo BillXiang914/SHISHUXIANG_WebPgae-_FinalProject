@@ -2886,7 +2886,7 @@ h3 .en-text {
     /* Hidden by default. It shows up when its turn comes. */
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.55s ease;
+    transition: opacity 0.85s cubic-bezier(0.33, 0, 0.2, 1);
     /* 保留 3D 空间，卡片才能真的转过去 */
     /* Keep the 3D space alive, so the card really turns over */
     transform-style: preserve-3d;
@@ -2898,11 +2898,38 @@ h3 .en-text {
     visibility: visible;
 }
 
-/* 正在退场的那一张 */
+/* 正在退场的那一张：慢慢淡出，不要一下子消失。
+   淡出的时间比淡入的长一点，两张卡中间有一段同时在屏幕上，
+   看上去才像是同一本书翻了过去。
+   The card that is leaving fades out slowly. It takes a little longer than
+   the fade in, so for a moment both cards are on the screen, and it looks
+   like one book turning over into another. */
 .hero-ring-card.is-leaving {
     opacity: 0;
     visibility: visible;
-    transition: opacity 0.45s ease;
+    transition: opacity 1.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 换书的时候新书轻轻往前挪一点，再回到原位，
+   这样交接的时候有一个小小的推进感。
+   这个动画放在封面和封底两层上，不能放在卡片本身上，
+   因为卡片本身要留着角度在转。
+   When the book changes, the new one moves a little towards the viewer and
+   then settles back, so the handover has a small sense of movement. This
+   animation sits on the two faces rather than on the card, because the card
+   itself has to keep its angle and go on turning. */
+@keyframes heroBookSettle {
+    from {
+        translate: 0 0 26px;
+    }
+    to {
+        translate: 0 0 0;
+    }
+}
+
+.hero-ring-card.is-current > .hero-ring-face,
+.hero-ring-card.is-current > .hero-ring-back {
+    animation: heroBookSettle 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---- 正面：封面 ---- */
