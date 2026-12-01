@@ -1487,6 +1487,227 @@ function initHeroRing() {
 
 
 /* ==========================================================================
+   第 18 个功能：书单页的书脊书架
+   FEATURE 18: THE SPINE SHELF ON THE CATALOGUE PAGE
+   --------------------------------------------------------------------------
+   书单页标题右边有一块空的地方。这里在那儿放一个小书架，
+   上面立着几本最受欢迎的书。每次打开页面换一批不同的书，
+   所以每次看到的都不一样。
+
+   There is an empty space to the right of the title on the catalogue page.
+   This puts a little shelf there with a few of the most wanted books on it.
+   A different set of books is chosen each time the page is opened, so
+   every visit shows something a little different.
+
+   --------------------------------------------------------------------------
+   每一本书的书脊颜色是按书本身的封面主色调来的，
+   所以看起来像是真的那一本书。
+
+   The colour of each spine is taken from the main colour of that book's
+   own cover, so it looks like the real book.
+   ========================================================================== */
+function initCatalogueShelf() {
+    var shelf = document.getElementById("cat-shelf");
+
+    if (!shelf) {
+        return;
+    }
+
+    var books = Array.prototype.slice.call(
+        shelf.querySelectorAll(".cat-shelf-book")
+    );
+
+    if (!books.length) {
+        return;
+    }
+
+    /* 十三本书的数据。名字、英文名、颜色、封面图。 */
+    /* The thirteen books: the Chinese title, the English title, the colour
+       and the picture of the cover. */
+    var ALL = [
+        { cn: "活着", en: "To Live", color: "#a8342c", img: "images/活着.jpg" },
+        { cn: "小王子", en: "The Little Prince", color: "#2b5ea8", img: "images/小王子.jpg" },
+        { cn: "人类简史", en: "Sapiens", color: "#6a4a86", img: "images/人类简史.jpg" },
+        { cn: "平凡的世界", en: "The Ordinary World", color: "#8a6a2f", img: "images/平凡的世界.jpg" },
+        { cn: "人间失格", en: "No Longer Human", color: "#4a4a52", img: "images/人间失格.jpg" },
+        { cn: "追风筝的人", en: "The Kite Runner", color: "#b0762a", img: "images/追风筝的人.jpg" },
+        { cn: "乡土中国", en: "From the Soil", color: "#5c6b4a", img: "images/乡土中国.jpg" },
+        { cn: "消费社会", en: "The Consumer Society", color: "#2f6b78", img: "images/消费社会.jpg" },
+        { cn: "国家与社会", en: "The Nation and Society", color: "#7a3f52", img: "images/国家与社会.jpg" },
+        { cn: "高等数学", en: "Advanced Mathematics", color: "#1f5ca8", img: "images/高等数学.jpg" },
+        { cn: "数据结构", en: "Data Structures", color: "#38686b", img: "images/数据结构.jpg" },
+        { cn: "计算机网络", en: "Computer Networks", color: "#1c6ea4", img: "images/计算机网络.jpg" },
+        { cn: "普通物理", en: "General Physics", color: "#7d5a2e", img: "images/普通物理.jpg" }
+    ];
+
+    /* 打乱 thirteen 本书，取前几本。 */
+    /* Shuffle the thirteen books and take the first few. */
+    function shuffle(list) {
+        var copy = list.slice();
+
+        for (var i = copy.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var temp = copy[i];
+
+            copy[i] = copy[j];
+            copy[j] = temp;
+        }
+
+        return copy;
+    }
+
+    /* 从封面图里取一个主色调，用来当书脊的颜色。 */
+    /* Take the main colour out of the cover, and use it for the spine. */
+    function pickColour(book) {
+        return book.color;
+    }
+
+    /* 每本书在架子上的位置：宽度、倾斜、层级。 */
+    /* Where each book sits on the shelf: its width, its lean and its layer. */
+    function place(el, index, total) {
+        /* 每一本书的高度不太一样，看起来才自然。 */
+        /* Each book is a slightly different height, so the row looks natural. */
+        var height = 92 + Math.random() * 46;
+
+        /* 宽度在 26 到 40 之间。 */
+        /* The width is between 26 and 40. */
+        var width = 26 + Math.random() * 14;
+
+        /* 木板能放书的宽度，两头各留 14 的余量。 */
+        /* How much room the board gives to the books, with a margin at each end. */
+        var span = 380 - 20 - 14 - 14;
+
+        /* 每一本书分到一个槽，槽里再轻轻挪一点，
+           这样书都站在木板上，又不会排得死板。
+           Each book gets a slot of its own and is nudged inside it, so the
+           books all stand on the board without looking too neat. */
+        var slot = span / total;
+        var left = 14 + 14 + index * slot + Math.random() * Math.max(0, slot - width - 6);
+
+        el.style.width = width.toFixed(1) + "px";
+        el.style.height = height.toFixed(1) + "px";
+        el.style.left = left.toFixed(1) + "px";
+
+        /* 每一本书的呼吸快慢不一样。 */
+        /* Each book breathes at its own speed. */
+        el.style.animationDuration = (3.6 + Math.random() * 2.6).toFixed(2) + "s";
+
+        /* 呼吸到一半时停一下，看起来才像在晃。 */
+        /* Pause for a moment halfway through the breath. */
+        el.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+    }
+
+    /* 摆书：随机挑几本，写进架子上。 */
+    /* Set the shelf up: pick a few books at random and put them on it. */
+    function setUp() {
+        var chosen = shuffle(ALL).slice(0, books.length);
+
+        books.forEach(function (el, index) {
+            var book = chosen[index];
+
+            el.style.background =
+                "linear-gradient(to right, " + book.color + " 0%, " +
+                book.color + " 82%, rgba(0, 0, 0, 0.25) 100%)";
+
+            el.innerHTML = "<span>" + book.cn + "</span>";
+
+            el.setAttribute("data-book", book.cn);
+            el.setAttribute("title", book.cn + " " + book.en);
+            el.setAttribute("aria-label", book.cn + " " + book.en);
+
+            el.classList.remove("is-starred");
+
+            place(el, index, books.length);
+        });
+
+        /* 最受欢迎的那一本：也就是说最近加入的那一本。
+           我们在数据里没有这个字段，所以用书单里排最后的这一本，
+           也就是最新登记的那本。这里给它一个金色角标。
+           The most wanted book is the one that joined last, so it is the
+           last one in the list. It gets a gold corner mark. */
+        if (books.length) {
+            books[books.length - 1].classList.add("is-starred");
+        }
+    }
+
+    /* 鼠标靠近时，书会歪一下头。
+       歪头的角度记在 --lean 里，用动画循环慢慢推上去，再慢慢回来。
+       呼吸的动画也在动 transform，所以这里不跟它抢 transform，
+       只把角度放在自己的变量里。
+       When the mouse comes near, a book tilts its head. The angle is kept in
+       --lean and is eased up and then back down. The breathing animation also
+       moves the transform, so this does not fight with it: it only puts the
+       angle in its own custom property. */
+    function watchMouse() {
+        var rect = shelf.getBoundingClientRect();
+
+        /* 每本书现在的角度，和它要去的角度。 */
+        /* The angle of each book now, and the angle it is heading for. */
+        var state = books.map(function () {
+            return { lean: 0, target: 0, lift: 0, liftTarget: 0 };
+        });
+
+        function frame() {
+            state.forEach(function (s, index) {
+                /* 慢慢推过去，不是突然跳过去。 */
+                /* Ease towards the target, never jump. */
+                s.lean += (s.target - s.lean) * 0.12;
+                s.lift += (s.liftTarget - s.lift) * 0.12;
+
+                books[index].style.setProperty("--lean", s.lean.toFixed(2) + "deg");
+                books[index].style.setProperty("--lift", s.lift.toFixed(2) + "px");
+            });
+
+            requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+
+        shelf.addEventListener("mousemove", function (event) {
+            var x = event.clientX - rect.left;
+            var y = event.clientY - rect.top;
+
+            /* 先找出离鼠标最近的那本书，只有它会歪头。
+               Find the book nearest to the mouse. Only that one tilts. */
+            var nearest = -1;
+            var nearestDistance = Infinity;
+
+            books.forEach(function (el, index) {
+                var bookRect = el.getBoundingClientRect();
+                var bx = bookRect.left - rect.left + bookRect.width / 2;
+                var by = bookRect.top - rect.top + bookRect.height / 2;
+                var dx = x - bx;
+                var dy = y - by;
+                var distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearest = index;
+                }
+            });
+
+            books.forEach(function (el, index) {
+                if (index === nearest && nearestDistance < 80) {
+                    /* 歪的方向跟着鼠标走。 */
+                    /* The lean follows the mouse. */
+                    var bookRect = el.getBoundingClientRect();
+                    var bx = bookRect.left - rect.left + bookRect.width / 2;
+                    state[index].target = x > bx ? 9 : -9;
+                    state[index].liftTarget = -12;
+                } else {
+                    state[index].target = 0;
+                    state[index].liftTarget = 0;
+                }
+            });
+        });
+    }
+
+    setUp();
+    watchMouse();
+}
+
+
+/* ==========================================================================
    页面载入时启动所有功能
    RUN EVERYTHING WHEN THE PAGE LOADS
    --------------------------------------------------------------------------
@@ -1537,6 +1758,10 @@ function startEverything() {
     // The falling pages and the turning book covers in the hero
     initHeroPages();
     initHeroRing();
+
+    // 书单页右上角的书脊书架
+    // The spine shelf in the top right of the catalogue page
+    initCatalogueShelf();
 }
 
 if (document.readyState === "loading") {

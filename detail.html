@@ -20,7 +20,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>书单 Catalogue | 拾书巷 Shishuxiang Campus Book Exchange</title>
     <link rel="shortcut icon" href="images/logo.jpg?v=13" type="image/x-icon">
-    <link rel="stylesheet" href="css/style.css?v=28758">
+    <link rel="stylesheet" href="css/style.css?v=99590">
 </head>
 
 <body>
@@ -66,6 +66,38 @@
                 目前共收录 13 本可交换图书，按类别分为四类。点击下面的按钮可以只看某一类。
                 <span class="en-text">We currently hold 13 books available for exchange, sorted into four categories. Use the buttons below to narrow the list down to one category.</span>
             </p>
+
+        <!-- --------------------------------------------------------------
+             功能块：书单页右上角的书脊书架
+             FEATURE BLOCK: THE SPINE SHELF IN THE TOP RIGHT
+             --------------------------------------------------------------
+               这一块是空的。放一个小书架上去，上面立着几本最受欢迎的书，
+               每次打开换一批。书会缓缓起伏，鼠标靠近会歪一下头。
+               This block was empty. There is now a small shelf with a few
+               of the most wanted books on it. A different set each time.
+             -------------------------------------------------------------- -->
+            <div class="cat-shelf" id="cat-shelf">
+                <p class="cat-shelf-title">
+                    最受欢迎的几本
+                    <span class="en-text">Most Wanted</span>
+                </p>
+
+                <!-- 立在架上的书由 JavaScript 放上去  |  The books are put on the shelf by JavaScript -->
+                <div class="cat-shelf-book" aria-hidden="true"></div>
+                <div class="cat-shelf-book" aria-hidden="true"></div>
+                <div class="cat-shelf-book" aria-hidden="true"></div>
+                <div class="cat-shelf-book" aria-hidden="true"></div>
+                <div class="cat-shelf-book" aria-hidden="true"></div>
+
+                <!-- 架子上的木板  |  The board of the shelf -->
+                <div class="cat-shelf-board"></div>
+                <div class="cat-shelf-shadow"></div>
+
+                <p class="cat-shelf-note">
+                    每次打开会换一批书
+                    <span class="en-text">A different set each time</span>
+                </p>
+            </div>
 
             <!-- 筛选按钮组（由 JS 控制显示/隐藏）  |  Filter buttons (controlled by JavaScript) -->
             <div class="filter-bar">
@@ -346,7 +378,7 @@
     </footer>
 
     <!-- 交互脚本  |  The interaction script -->
-    <script src="js/main.js?v=82223" defer></script>
+    <script src="js/main.js?v=36000" defer></script>
 
 </body>
 
