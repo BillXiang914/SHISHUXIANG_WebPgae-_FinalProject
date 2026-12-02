@@ -496,8 +496,309 @@
 }
 
 /* ==========================================================================
-   第 9 部分：降级
-   PART 9: DEGRADATION
+   第 7 部分：主按钮
+   PART 7: THE MAIN BUTTONS
+   --------------------------------------------------------------------------
+   悬停时上浮 4px，按下时缩到 97%，颜色变化走基线里的颜色缓动。
+   没有磁力位移，这是刻意的：磁力在键盘和触屏上没有意义，
+   而且位移超过 4px 会让按钮从原来的位置挪开，点击容易落空。
+
+   The buttons lift four pixels on hover and shrink to ninety-seven per cent
+   when pressed. The colour changes use the baseline colour curve. There is
+   no magnetic pull, and that is deliberate: it means nothing on a keyboard
+   or on a touch screen, and a travel of more than four pixels moves the
+   button off its own spot, so the click can miss.
+   ========================================================================== */
+
+/* 写成两个同样的类名，是为了让这条规则一定压过 style.css 里那条。
+   style.css 里已经有一条 .btn-primary 的 transition，两边的优先级一样，
+   靠加载顺序取胜不够稳，所以这里把类名写两遍把优先级提上去。
+   The class name is written twice so that this rule is sure to beat the
+   one in style.css. Both have the same weight there, and relying on the
+   order of the files is not steady enough, so the class is doubled to
+   raise it. */
+.btn-primary.btn-primary,
+.btn-secondary.btn-secondary {
+    transition:
+        background-color var(--mx-dur-micro) var(--mx-ease-color),
+        border-color var(--mx-dur-micro) var(--mx-ease-color),
+        color var(--mx-dur-micro) var(--mx-ease-color),
+        box-shadow var(--mx-dur-micro) var(--mx-ease-color),
+        transform var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* 悬停时上浮 4px  |  It lifts four pixels on hover */
+@media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover,
+    .btn-secondary:hover {
+        transform: translateY(calc(var(--mx-hover-lift) * -1));
+    }
+
+    /* 主按钮再配一点点阴影，抬起的感觉更实
+       The primary button gets a little more shadow so the lift reads. */
+    .btn-primary:hover {
+        box-shadow: 0 6px 16px rgba(42, 127, 212, 0.24);
+    }
+}
+
+/* 触屏没有悬停，上浮关掉  |  Touch screens have no hover */
+@media (hover: none) {
+    .btn-primary:hover,
+    .btn-secondary:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+/* 按下时缩到 97%  |  It shrinks to ninety-seven per cent when pressed */
+.btn-primary:active,
+.btn-secondary:active {
+    transform: scale(0.97);
+    transition-duration: 180ms;
+}
+
+/* ==========================================================================
+   第 8 部分：封面场景
+   PART 8: THE COVERS
+   --------------------------------------------------------------------------
+   项目里没有"展开封面"这个功能，所以这一部分处理的是已有的两处封面：
+   书单页右上角的书架，和欢迎区的 3D 书封。
+
+   书架：去掉一直在起伏的呼吸动画，星星角标不再自己闪，
+   改成鼠标靠近那一本时才轻轻亮一下。
+   书封：轮转本身保留，落定时间已经收过。
+
+   注意书架那一段：书的前倾和推移是靠 transform 做的，
+   而原来的 transform 是写在呼吸动画的关键帧里的，
+   关键帧里的值比基础规则更优先，所以直接把动画关掉，
+   书就不会再跟着鼠标动了。
+   所以这里把 transform 抄到基础规则上，让它常驻，
+   然后只把"呼吸"那 8px 的起伏去掉。
+
+   There is no "open the cover" feature here, so this part deals with the
+   two covers that do exist: the shelf in the top right of the catalogue
+   page and the turning covers in the hero.
+
+   The shelf loses its breathing, and the gold star no longer pulses on its
+   own. It brightens only when the mouse comes near that book.
+
+   Note the shelf: the lean and the push are done with transform, and the
+   old transform was written into the keyframes of the breathing
+   animation. Values in keyframes beat the plain rule, so switching the
+   animation off would leave the books no longer following the mouse. The
+   transform is therefore copied into the plain rule so that it stays, and
+   only the eight-pixel rise of the breathing is taken away.
+   ========================================================================== */
+
+/* ---- 书架上的书：不再无限起伏，但保留前倾  |  The shelf stops breathing ---- */
+.cat-shelf-book {
+    animation: none;
+    transform:
+        translate3d(var(--push), var(--lift), 0)
+        rotateY(var(--lean))
+        rotateZ(var(--tilt, 0deg));
+}
+
+/* 星星角标不再自己闪  |  The gold star stops pulsing */
+.cat-shelf-book.is-starred::before {
+    animation: none;
+    /* 把原来动画里的 scale(1) 写成静态值，
+       这样关掉动画之后角标还是原来那个大小。
+       The scale(1) from the old animation is written out as a plain value,
+       so the mark keeps its size once the animation is off. */
+    transform: scale(1);
+    transition:
+        transform var(--mx-dur-micro) var(--mx-ease-color),
+        box-shadow var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* 鼠标靠近这一本的时候，角标轻轻亮一下
+   When the mouse comes near that book, the mark brightens a little. */
+.cat-shelf-book.is-starred.mx-star-near::before {
+    transform: scale(1.12);
+    box-shadow: 0 4px 20px rgba(245, 192, 92, 0.85);
+}
+
+/* ==========================================================================
+   第 9 部分：加载状态
+   PART 9: THE LOADING STATE
+   --------------------------------------------------------------------------
+   详情页在内容填好之前会显示"正在加载书籍信息…"。
+   这里让它呼吸一下，不加扫光，扫光太抢眼。
+
+   The detail page shows a loading line until the content is in. It breathes
+   here, without a sweep. A sweep would pull too much attention.
+   ========================================================================== */
+
+.book-detail-loading {
+    animation: mxLoadingBreathe 1.6s var(--mx-ease-color) infinite;
+}
+
+@keyframes mxLoadingBreathe {
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ==========================================================================
+   第 10 部分：站内公告轮播
+   PART 10: THE NOTICE ROTATION
+   --------------------------------------------------------------------------
+   原来每条公告淡入是 0.4s ease，偏硬。收成 280ms，颜色缓动。
+   公告是 notice-list 里的 li，选中时加上 is-active。
+
+   The notice used to fade in over 0.4s on a plain ease curve, which was
+   hard. It is trimmed to 280ms on the colour curve. The notice is an li
+   inside notice-list, and it carries is-active when it is the one shown. */
+.notice-list li.is-active {
+    animation: mxNoticeIn var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+@keyframes mxNoticeIn {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* ==========================================================================
+   第 11 部分：留言板表单
+   PART 11: THE MESSAGE BOARD FORM
+   --------------------------------------------------------------------------
+   聚焦时边框变色加一点阴影，错误消息出现时从上往下移 8px。
+   表单本身的校验逻辑一点没动。
+
+   On focus the border changes colour and picks up a little shadow. An
+   error message drops in from eight pixels above. The validation itself is
+   not touched at all.
+   ========================================================================== */
+
+.exchange-form input,
+.exchange-form select,
+.exchange-form textarea {
+    transition:
+        border-color var(--mx-dur-micro) var(--mx-ease-color),
+        box-shadow var(--mx-dur-micro) var(--mx-ease-color),
+        background-color var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* 错误消息：出现时轻轻落下来  |  An error message drops into place */
+.error-msg {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+        opacity var(--mx-dur-micro) var(--mx-ease-color),
+        transform var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+.error-msg.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 提交成功的面板  |  The panel that says the form was sent */
+#success-panel {
+    animation: mxPanelIn var(--mx-dur-enter) var(--mx-ease-enter);
+}
+
+@keyframes mxPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   第 12 部分：统一的区块淡入
+   PART 12: THE SECTION FADE IN
+   --------------------------------------------------------------------------
+   原来各小节淡入是 24px 位移、0.6s、ease 曲线。
+   统一到基线：16px、360ms、进场缓动。
+
+   The sections used to fade in over twenty-four pixels, 0.6s and a plain
+   ease curve. They are brought onto the baseline: sixteen pixels, 360ms
+   and the enter curve.
+   ========================================================================== */
+
+.fade-in {
+    opacity: 0;
+    transform: translateY(var(--mx-rise));
+    transition:
+        opacity var(--mx-dur-enter) var(--mx-ease-enter),
+        transform var(--mx-dur-enter) var(--mx-ease-enter);
+}
+
+.fade-in.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ==========================================================================
+   第 13 部分：Hero 背景光晕
+   PART 13: THE AURORA BEHIND THE HERO
+   --------------------------------------------------------------------------
+   三个色块缓慢漂移一次，然后停住。
+   原来是无穷循环，那是持续流动的渐变，会一直占着注意力。
+   改成只漂一次：页面打开时缓缓移过去，落到位置就不动了。
+
+   这几条规则的写法跟 style.css 里的一样，都带着 nth-child。
+   因为那边给每个色块单独设了时长和延迟，这里要一样写才能盖住。
+
+   The three blobs drift once and then stop. They used to loop for ever,
+   and a continuous flowing gradient keeps pulling the eye. Now they move
+   once when the page opens, come to rest and stay there.
+
+   These rules are written with nth-child for the same reason: the other
+   file gives each blob its own duration and delay, and only the same
+   shape of selector can cover them.
+   ========================================================================== */
+
+@keyframes mxAuroraDriftOnce {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(60px, 42px) scale(1.12);
+    }
+}
+
+.hero-aurora-blob {
+    animation-name: mxAuroraDriftOnce;
+    animation-timing-function: var(--mx-ease-color);
+    animation-iteration-count: 1;
+    animation-fill-mode: both;
+}
+
+.hero-aurora-blob:nth-child(1) {
+    animation-duration: 18s;
+    animation-delay: 0s;
+}
+
+.hero-aurora-blob:nth-child(2) {
+    animation-duration: 22s;
+    animation-delay: 0.4s;
+}
+
+.hero-aurora-blob:nth-child(3) {
+    animation-duration: 16s;
+    animation-delay: 0.8s;
+}
+
+/* ==========================================================================
+   第 14 部分：降级
+   PART 14: DEGRADATION
    --------------------------------------------------------------------------
    低性能设备只保留基础淡入；系统要求减少动态效果时，位移、缩放与模糊全部归零。
    Low-powered devices keep a plain fade. When the system asks for less
@@ -568,6 +869,78 @@
     transition: none;
     transition-delay: 0ms;
     animation-delay: 0ms;
+}
+
+/* 低性能设备：按钮不上下浮，按下也不缩  |  Low-powered devices: no lift, no press */
+.mx-lite .btn-primary:hover,
+.mx-lite .btn-secondary:hover,
+.mx-lite .btn-primary:active,
+.mx-lite .btn-secondary:active {
+    transform: none;
+    box-shadow: none;
+}
+
+/* 低性能设备：加载提示不呼吸，直接显示  |  The loading line just shows */
+.mx-lite .book-detail-loading {
+    animation: none;
+    opacity: 1;
+}
+
+/* 低性能设备：区块淡入只保留透明度  |  The sections only fade */
+.mx-lite .fade-in {
+    transform: none;
+    transition: opacity var(--mx-dur-enter) linear;
+}
+
+.mx-lite .fade-in.is-visible {
+    transform: none;
+}
+
+/* 低性能设备：错误消息直接出现  |  The error messages just appear */
+.mx-lite .error-msg {
+    transform: none;
+    transition: opacity var(--mx-dur-micro) linear;
+}
+
+.mx-lite .error-msg.is-visible {
+    transform: none;
+}
+
+/* 低性能设备：成功面板直接出现  |  The success panel just appears */
+.mx-lite #success-panel {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+
+/* 低性能设备：光晕不漂  |  The aurora does not drift */
+.mx-lite .hero-aurora-blob,
+.mx-lite .hero-aurora-blob:nth-child(1),
+.mx-lite .hero-aurora-blob:nth-child(2),
+.mx-lite .hero-aurora-blob:nth-child(3) {
+    animation: none;
+}
+
+/* 低性能设备：公告淡入改成直接显示  |  The notice just shows */
+.mx-lite .notice-list li.is-active {
+    animation: none;
+}
+
+/* 低性能设备：书架上的书不再起伏，星星也不再闪
+   transform 还是要留着，前倾靠的就是它。
+   Low-powered devices: the shelf stops breathing and the star stops
+   pulsing, but the transform stays, because the lean depends on it. */
+.mx-lite .cat-shelf-book {
+    animation: none;
+    transform:
+        translate3d(var(--push), var(--lift), 0)
+        rotateY(var(--lean))
+        rotateZ(var(--tilt, 0deg));
+}
+
+.mx-lite .cat-shelf-book.is-starred::before {
+    animation: none;
+    transform: scale(1);
 }
 
 /* ---- 系统设置：减少动态效果  |  The system asks for less motion ---- */
@@ -662,5 +1035,82 @@
 
     .book-detail-cover:hover img {
         transform: none;
+    }
+
+    /* 主按钮：不上下浮，按下也不缩  |  The buttons neither lift nor shrink */
+    .btn-primary,
+    .btn-secondary,
+    .btn-primary:hover,
+    .btn-secondary:hover,
+    .btn-primary:active,
+    .btn-secondary:active {
+        transform: none;
+        box-shadow: none;
+        transition:
+            background-color var(--mx-dur-micro) var(--mx-ease-color),
+            border-color var(--mx-dur-micro) var(--mx-ease-color),
+            color var(--mx-dur-micro) var(--mx-ease-color);
+    }
+
+    /* 书架上的书不再起伏，星星也不再闪
+       transform 还是要留着，前倾靠的就是它。
+       The shelf stops breathing and the star stops pulsing, but the
+       transform stays, because the lean depends on it. */
+    .cat-shelf-book {
+        animation: none;
+        transform:
+            translate3d(var(--push), var(--lift), 0)
+            rotateY(var(--lean))
+            rotateZ(var(--tilt, 0deg));
+    }
+
+    .cat-shelf-book.is-starred::before {
+        animation: none;
+        transition: none;
+    }
+
+    /* 加载提示直接显示  |  The loading line just shows */
+    .book-detail-loading {
+        animation: none;
+        opacity: 1;
+    }
+
+    /* 公告直接显示  |  The notice just shows */
+    .notice-list li.is-active {
+        animation: none;
+    }
+
+    /* 错误消息与成功面板直接出现  |  The messages just appear */
+    .error-msg {
+        transform: none;
+        transition: opacity var(--mx-dur-micro) linear;
+    }
+
+    .error-msg.is-visible {
+        transform: none;
+    }
+
+    #success-panel {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    /* 区块淡入只保留透明度  |  The sections only fade */
+    .fade-in {
+        transform: none;
+        transition: opacity var(--mx-dur-enter) linear;
+    }
+
+    .fade-in.is-visible {
+        transform: none;
+    }
+
+    /* 光晕不漂  |  The aurora does not drift */
+    .hero-aurora-blob,
+    .hero-aurora-blob:nth-child(1),
+    .hero-aurora-blob:nth-child(2),
+    .hero-aurora-blob:nth-child(3) {
+        animation: none;
     }
 }

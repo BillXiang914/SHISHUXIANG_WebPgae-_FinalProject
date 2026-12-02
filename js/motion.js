@@ -326,14 +326,103 @@ function initMotionDetail() {
 }
 
 /* ==========================================================================
-   第 5 部分：启动
-   PART 5: STARTING UP
+   第 5 部分：书架上的金色角标
+   PART 5: THE GOLD STAR ON THE SHELF
+   --------------------------------------------------------------------------
+   角标原来自己一直闪，现在改成鼠标靠近那一本时才轻轻亮一下。
+   原来的逻辑在 main.js 里，这里只多听一个鼠标移动，
+   找出离鼠标最近的那一本，给它加一个 mx-star-near 类。
+
+   The star used to pulse on its own. Now it brightens when the mouse comes
+   near that book. The original logic stays in main.js; this only listens
+   for the mouse, finds the nearest book and gives it an mx-star-near class.
+   ========================================================================== */
+
+function initMotionShelf() {
+    var shelf = document.getElementById("cat-shelf");
+
+    if (!shelf) {
+        return;
+    }
+
+    /* 系统要求减少动效或者设备性能不足，就不做这个
+       Nothing to do when the system asks for less motion or the device is
+       slow. */
+    if (MOTION_REDUCED || MOTION_LITE) {
+        return;
+    }
+
+    /* 触屏没有鼠标靠近这一说
+       A touch screen has no mouse coming near anything. */
+    if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) {
+        return;
+    }
+
+    var books = shelf.querySelectorAll(".cat-shelf-book");
+
+    if (books.length === 0) {
+        return;
+    }
+
+    var current = null;
+
+    function highlight(book) {
+        if (current === book) {
+            return;
+        }
+
+        if (current) {
+            current.classList.remove("mx-star-near");
+        }
+
+        current = book;
+
+        if (current) {
+            current.classList.add("mx-star-near");
+        }
+    }
+
+    shelf.addEventListener("mousemove", function (event) {
+        var rect = shelf.getBoundingClientRect();
+        var x = event.clientX - rect.left;
+        var y = event.clientY - rect.top;
+
+        var nearest = null;
+        var nearestDistance = Infinity;
+
+        for (var i = 0; i < books.length; i++) {
+            var bookRect = books[i].getBoundingClientRect();
+            var bx = bookRect.left - rect.left + bookRect.width / 2;
+            var by = bookRect.top - rect.top + bookRect.height / 2;
+            var dx = x - bx;
+            var dy = y - by;
+            var distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = books[i];
+            }
+        }
+
+        /* 只有靠得够近的那一本才亮  |  Only the one close enough lights up */
+        highlight(nearestDistance < 110 ? nearest : null);
+    });
+
+    shelf.addEventListener("mouseleave", function () {
+        highlight(null);
+    });
+}
+
+/* ==========================================================================
+   第 6 部分：启动
+   PART 6: STARTING UP
    ========================================================================== */
 
 function startMotion() {
     initMotionReveal();
     initMotionFilter();
     initMotionDetail();
+    initMotionShelf();
 }
 
 if (document.readyState === "loading") {
