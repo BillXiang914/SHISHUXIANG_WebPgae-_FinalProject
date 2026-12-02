@@ -385,6 +385,117 @@
 }
 
 /* ==========================================================================
+   第 6 部分：书籍详情页
+   PART 6: THE BOOK DETAIL PAGE
+   --------------------------------------------------------------------------
+   这一页没有弹窗，是独立的页面。详情块由 JavaScript 填好后出现，
+   所以这里做的是"内容到位之后"的入场。
+
+   封面：从 98% 缩放加一点模糊滑入，420ms。
+   信息区：每一行依次进场，错峰 40ms。
+   书名、价格和品相这些文字只是淡入，不做位移，可读性完全不受影响。
+
+   This page has no pop-up. It is a page of its own, and the detail block
+   appears once JavaScript has filled it in, so the entrance happens when
+   the content is in place.
+
+   The cover slides in from ninety-eight per cent with a little blur,
+   420ms. The information arrives line by line, 40ms apart. The title, the
+   price and the condition only fade in without any travel, so they stay
+   perfectly readable.
+   ========================================================================== */
+
+/* ---- 详情块本身：不再整体淡入，交给封面和信息区各自入场  |  The block itself ----
+   原来 .book-detail 自己也会淡入（opacity 0 到 1），封面和信息区再各自动一次，
+   就成了双重淡入。现在整个块直接到位，由封面和信息区分别负责入场。
+   内容还没填好之前仍然藏着，免得先闪一个空块出来。
+   The block used to fade in on its own as well, and then the cover and the
+   information faded in again, which made for a double fade. The block now
+   simply arrives, and the cover and the information each take a turn. It
+   still stays hidden until the content is in, so no empty block flashes. */
+.book-detail {
+    opacity: 0;
+    transform: none;
+    transition: none;
+}
+
+.book-detail.book-detail-ready {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---- 封面入场  |  The cover arrives ----
+   这里用 animation 而不是 transition。
+   transition 需要起始值真的发生变化才会播放，而详情块的内容是
+   JavaScript 填进去的，类加上的时候元素已经在渲染状态了，
+   transition 有可能不触发。animation 一定播。
+
+   This uses an animation rather than a transition. A transition only plays
+   when the starting value really changes, and the content here is put in
+   by JavaScript, so by the time the class is added the element is already
+   being rendered and the transition might not fire. An animation always
+   plays. */
+.book-detail-cover img {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+}
+
+.book-detail.book-detail-ready .book-detail-cover img {
+    animation: mxCoverIn var(--mx-dur-enter) var(--mx-ease-enter);
+}
+
+@keyframes mxCoverIn {
+    from {
+        opacity: 0;
+        transform: scale(var(--mx-scale-from));
+        filter: blur(var(--mx-blur));
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+/* 封面悬停：上浮收到 4px，放大收到 1.02
+   The cover lifts by four pixels on hover and grows to 1.02. */
+@media (hover: hover) and (pointer: fine) {
+    .book-detail-cover:hover img {
+        transform: translateY(var(--mx-hover-lift)) scale(1.02);
+    }
+}
+
+@media (hover: none) {
+    .book-detail-cover:hover img {
+        transform: none;
+    }
+}
+
+/* ---- 信息区：逐行进场  |  The information arrives line by line ---- */
+.book-detail-info > * {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.book-detail.book-detail-ready .book-detail-info > * {
+    animation: mxLineIn var(--mx-dur-enter) var(--mx-ease-enter) backwards;
+    /* 错峰由 JavaScript 写进 --mx-i  |  JavaScript writes the index into --mx-i */
+    animation-delay: calc(var(--mx-i, 0) * 40ms);
+}
+
+@keyframes mxLineIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
    第 9 部分：降级
    PART 9: DEGRADATION
    --------------------------------------------------------------------------
@@ -434,6 +545,29 @@
     animation: none;
     opacity: 1;
     transform: none;
+}
+
+/* 低性能设备：详情页直接显示，不做入场
+   这里的选择器要比上面那条 ready 规则的优先级更高，
+   所以要带上 .book-detail.book-detail-ready。
+   The selectors here have to outrank the ready rule above, so the
+   .book-detail.book-detail-ready is spelled out as well. */
+.mx-lite .book-detail,
+.mx-lite .book-detail.book-detail-ready {
+    opacity: 1;
+}
+
+.mx-lite .book-detail .book-detail-cover img,
+.mx-lite .book-detail.book-detail-ready .book-detail-cover img,
+.mx-lite .book-detail .book-detail-info > *,
+.mx-lite .book-detail.book-detail-ready .book-detail-info > * {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation-name: none;
+    transition: none;
+    transition-delay: 0ms;
+    animation-delay: 0ms;
 }
 
 /* ---- 系统设置：减少动态效果  |  The system asks for less motion ---- */
@@ -499,5 +633,34 @@
        The short line under the button stops too, only the colour stays. */
     .filter-btn::after {
         transition: none;
+    }
+
+    /* 详情页直接显示，不做入场
+       The detail page shows straight away, with no entrance.
+       这里用的是 animation，所以必须把 animation 也关掉，
+       只关 transition 没有用。选择器也要比 ready 规则更具体。
+       This uses an animation, so the animation has to be switched off too.
+       Turning off only the transition would not be enough. The selectors
+       have to be more specific than the ready rule. */
+    .book-detail,
+    .book-detail.book-detail-ready {
+        opacity: 1;
+    }
+
+    .book-detail .book-detail-cover img,
+    .book-detail.book-detail-ready .book-detail-cover img,
+    .book-detail .book-detail-info > *,
+    .book-detail.book-detail-ready .book-detail-info > * {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        animation-name: none;
+        transition: none;
+        transition-delay: 0ms;
+        animation-delay: 0ms;
+    }
+
+    .book-detail-cover:hover img {
+        transform: none;
     }
 }

@@ -260,13 +260,80 @@ function initMotionFilter() {
 }
 
 /* ==========================================================================
-   第 4 部分：启动
-   PART 4: STARTING UP
+   第 4 部分：书籍详情页
+   PART 4: THE BOOK DETAIL PAGE
+   --------------------------------------------------------------------------
+   详情块的内容是 JavaScript 填进去的，填完才加上 book-detail-ready 这个类。
+   所以这里用 MutationObserver 盯着内容什么时候到位，到了再给信息区的
+   每一行编号，CSS 就能按编号错峰入场。
+
+   The detail block is filled in by JavaScript, and the book-detail-ready
+   class is added once it is complete. A MutationObserver watches for that,
+   and numbers the lines of information so the CSS can stagger them.
+   ========================================================================== */
+
+function initMotionDetail() {
+    var box = document.getElementById("book-detail");
+
+    if (!box) {
+        return;
+    }
+
+    /* 给信息区的每一行编号  |  Numbering the lines of information */
+    function numberLines() {
+        var info = box.querySelector(".book-detail-info");
+
+        if (!info) {
+            return;
+        }
+
+        var lines = info.children;
+
+        for (var i = 0; i < lines.length; i++) {
+            /* 错峰 40ms，最多累加到 8 行  |  Forty milliseconds apart, capped at eight */
+            lines[i].style.setProperty("--mx-i", Math.min(i, 8));
+        }
+    }
+
+    /* 内容已经在了（页面刷新后浏览器可能已恢复状态）就直接编号
+       If the content is already there, number it straight away. */
+    if (box.querySelector(".book-detail-info")) {
+        numberLines();
+        return;
+    }
+
+    /* 浏览器不支持观察工具就不做错峰，动画照旧
+       If the browser has no observer there is no stagger, but the animation
+       still runs. */
+    if (!("MutationObserver" in window)) {
+        return;
+    }
+
+    /* 盯着内容什么时候到位。到了就编号，然后收工。
+       这一步必须赶在 book-detail-ready 加上之前完成，
+       否则第一帧就会带着没有延迟的样式闪一下。
+       Watch for the content turning up. Number it as soon as it is there and
+       then stop. This has to happen before book-detail-ready is added,
+       otherwise the first frame flashes without any delay. */
+    var observer = new MutationObserver(function () {
+        if (box.querySelector(".book-detail-info")) {
+            numberLines();
+            observer.disconnect();
+        }
+    });
+
+    observer.observe(box, { childList: true, subtree: true });
+}
+
+/* ==========================================================================
+   第 5 部分：启动
+   PART 5: STARTING UP
    ========================================================================== */
 
 function startMotion() {
     initMotionReveal();
     initMotionFilter();
+    initMotionDetail();
 }
 
 if (document.readyState === "loading") {
