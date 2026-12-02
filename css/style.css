@@ -168,13 +168,13 @@ li { margin-bottom: 6px; }
    The text must not run underneath the shelf. */
 .section-page-intro > h2,
 .section-page-intro > p {
-    max-width: 62%;
+    max-width: 50%;
 }
 
 /* 筛选按钮那一行也要让开书架。
    The filter buttons have to keep clear of the shelf as well. */
 .section-page-intro > .filter-bar {
-    max-width: 62%;
+    max-width: 50%;
 }
 
 /* 分隔线（hr）的样式  |  Style for the horizontal rule */
@@ -3353,17 +3353,19 @@ h3 .en-text {
 
 
 /* ==========================================================================
-   第 26 部分：书单页右上角的书脊书架
-   PART 26: THE SPINE SHELF IN THE TOP RIGHT OF THE CATALOGUE
+   第 26 部分：书单页右上角的封面书架
+   PART 26: THE COVER SHELF IN THE TOP RIGHT OF THE CATALOGUE
    --------------------------------------------------------------------------
-   书单页的标题右边有一块空的。本节在那儿放一个小书架：
-   几本最受欢迎的书直立插在架子上，缓缓地呼吸起伏。
-   鼠标靠近的时候，书会微微歪一下头，好像在看你。
+   书单页的标题右边有一块空的。本节在那儿放一个书架：
+   几本最受欢迎的书正面朝外立在架子上，能看见它们的封面。
+   每一本书都轻轻地浮着，鼠标靠近的时候那一本会往前倾一点，
+   好像在给人看自己的封面。
 
    There is an empty space to the right of the title on the catalogue page.
-   This section puts a small shelf there: the most wanted books stand
-   upright on it and rise and fall very gently. When the mouse comes near,
-   a book tilts its head a little, as if it were looking at you.
+   This puts a shelf there: the most wanted books stand on it facing
+   outwards, so you can see their covers. Each book floats a little, and
+   when the mouse comes near, that one leans forward as if it were showing
+   its cover to somebody.
    ========================================================================== */
 
 /* ---- 放书架的容器 ---- */
@@ -3371,9 +3373,9 @@ h3 .en-text {
 .cat-shelf {
     position: absolute;
     right: 0;
-    top: 4px;
-    width: 380px;
-    height: 230px;
+    top: 0;
+    width: 600px;
+    height: 300px;
     pointer-events: none;
 }
 
@@ -3381,130 +3383,128 @@ h3 .en-text {
 /* The shelf board */
 .cat-shelf-board {
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 22px;
-    height: 9px;
+    left: 2px;
+    right: 2px;
+    bottom: 26px;
+    height: 12px;
     /* 木板的样子：上下两条亮边，中间深色 */
     /* The board: a light edge on top and bottom, dark in the middle */
     background: linear-gradient(
         to bottom,
-        #c99a54 0%,
-        #8a6432 38%,
-        #6d4d24 62%,
-        #a87f43 100%
+        #d0a35c 0%,
+        #8a6432 34%,
+        #66471f 60%,
+        #b0874a 100%
     );
     border-radius: 2px;
     box-shadow:
-        0 5px 14px rgba(20, 40, 75, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        0 7px 18px rgba(20, 40, 75, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 /* 书架下面的影子 */
 .cat-shelf-shadow {
     position: absolute;
-    left: 22px;
-    right: 22px;
-    bottom: 8px;
-    height: 12px;
+    left: 26px;
+    right: 26px;
+    bottom: 10px;
+    height: 14px;
     background: radial-gradient(
         ellipse at center,
-        rgba(15, 40, 80, 0.22) 0%,
+        rgba(15, 40, 80, 0.26) 0%,
         rgba(15, 40, 80, 0) 72%
     );
 }
 
 /* ---- 立在架上的书 ---- */
-/* A book standing on the shelf */
+/* A book standing on the shelf, cover facing out */
 .cat-shelf-book {
     position: absolute;
-    bottom: 31px;
+    bottom: 38px;
     /* 书的宽度由 JavaScript 决定，这里先给一个默认值 */
     /* The width is set by JavaScript; this is only the starting value */
-    width: 34px;
+    width: 92px;
     /* 书脊朝外的一本书 */
     /* A book with its spine facing out */
-    border-radius: 2px 3px 3px 2px;
-    /* 书脊上下的高光，做出一点厚度 */
-    /* A highlight along the spine, so it looks a little thick */
+    border-radius: 3px 5px 5px 3px;
+    overflow: hidden;
+    background: #2a3a52;
+    /* 书页那一点点厚度，在右边 */
+    /* A sliver of the page block on the right */
     box-shadow:
-        inset 2px 0 0 rgba(255, 255, 255, 0.26),
-        inset -1px 0 0 rgba(0, 0, 0, 0.24),
-        0 6px 14px rgba(15, 40, 80, 0.30);
+        3px 0 0 rgba(238, 232, 216, 0.55),
+        5px 0 0 rgba(120, 100, 70, 0.30),
+        0 10px 20px rgba(15, 40, 80, 0.38);
     /* 呼吸的起伏 */
     /* The gentle rising and falling */
-    animation: catBookBreath 4.6s ease-in-out infinite;
+    animation: catBookBreath 5.2s ease-in-out infinite;
     transform-origin: bottom center;
     will-change: transform;
-    /* 书脊上的字，靠 JavaScript 填 */
-    /* The writing on the spine, filled in by JavaScript */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    /* 歪头的角度，由 JavaScript 平滑地推上去再推回来 */
+    /* The angle of the lean, eased up and back down by JavaScript */
+    --lean: 0deg;
+    --lift: 0px;
+    --push: 0px;
 }
 
-/* 书脊上竖排的字 */
-.cat-shelf-book span {
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: rgba(255, 255, 255, 0.94);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-    white-space: nowrap;
-    user-select: none;
+/* 书封面的图 */
+.cat-shelf-book img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* 书下面的一点点厚度，做成书口的样子 */
+.cat-shelf-book::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22%;
+    background: linear-gradient(
+        to top,
+        rgba(10, 25, 50, 0.42) 0%,
+        rgba(10, 25, 50, 0) 100%
+    );
+    pointer-events: none;
 }
 
 /* 呼吸的起伏 */
 @keyframes catBookBreath {
     0%,
     100% {
-        transform: translateY(0) rotate(0deg);
+        transform:
+            translate3d(var(--push), var(--lift), 0)
+            rotateY(var(--lean))
+            rotateZ(var(--tilt, 0deg));
     }
     50% {
-        transform: translateY(-7px) rotate(-0.6deg);
-    }
-}
-
-/* ---- 鼠标靠近时歪一下头 ---- */
-/* Tilting the head when the mouse comes near.
-   The lean is kept in its own custom property, so it does not fight with the
-   breathing animation over the transform. */
-.cat-shelf-book {
-    /* 歪头的角度，由 JavaScript 平滑地推上去再推回来。
-       The angle of the lean. JavaScript eases it up and back down. */
-    --lean: 0deg;
-    --lift: 0px;
-}
-
-@keyframes catBookBreath {
-    0%,
-    100% {
-        transform: translateY(var(--lift)) rotate(var(--lean));
-    }
-    50% {
-        transform: translateY(calc(var(--lift) - 7px)) rotate(var(--lean));
+        transform:
+            translate3d(var(--push), calc(var(--lift) - 8px), 0)
+            rotateY(var(--lean))
+            rotateZ(var(--tilt, 0deg));
     }
 }
 
 /* ---- 最受欢迎的那一本：金色角标 ---- */
 /* The most wanted book: a gold corner mark */
-.cat-shelf-book.is-starred::after {
+.cat-shelf-book.is-starred::before {
     content: "★";
     position: absolute;
-    top: -10px;
-    left: -8px;
-    width: 22px;
-    height: 22px;
+    top: -11px;
+    left: -9px;
+    z-index: 3;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    background: linear-gradient(145deg, #f7c05c, #c47e14);
+    background: linear-gradient(145deg, #f9c968, #c47e14);
     color: #3a2408;
-    font-size: 11px;
-    line-height: 22px;
+    font-size: 12px;
+    line-height: 26px;
     text-align: center;
-    box-shadow: 0 3px 9px rgba(196, 126, 20, 0.5);
+    box-shadow: 0 4px 12px rgba(196, 126, 20, 0.55);
     animation: catStarPulse 2.4s ease-in-out infinite;
 }
 
@@ -3513,11 +3513,11 @@ h3 .en-text {
     0%,
     100% {
         transform: scale(1);
-        box-shadow: 0 3px 9px rgba(196, 126, 20, 0.45);
+        box-shadow: 0 4px 12px rgba(196, 126, 20, 0.5);
     }
     50% {
-        transform: scale(1.12);
-        box-shadow: 0 3px 16px rgba(245, 192, 92, 0.85);
+        transform: scale(1.14);
+        box-shadow: 0 4px 20px rgba(245, 192, 92, 0.9);
     }
 }
 
@@ -3529,7 +3529,7 @@ h3 .en-text {
     right: 0;
     top: 0;
     text-align: right;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: var(--color-primary);
@@ -3551,7 +3551,7 @@ h3 .en-text {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -4px;
+    bottom: -6px;
     text-align: right;
     font-size: 10.5px;
     color: var(--color-text-light, #8a94a6);
@@ -3563,11 +3563,17 @@ h3 .en-text {
 
 /* ---- 窄屏：书架排到下面去 ---- */
 /* On a narrow screen the shelf moves below the text */
-@media screen and (max-width: 900px) {
+@media screen and (max-width: 1100px) {
+    .section-page-intro > h2,
+    .section-page-intro > p,
+    .section-page-intro > .filter-bar {
+        max-width: 100%;
+    }
+
     .cat-shelf {
         position: relative;
         width: 100%;
-        height: 220px;
+        height: 250px;
         margin-top: 18px;
     }
 
@@ -3579,6 +3585,6 @@ h3 .en-text {
 
 @media screen and (max-width: 560px) {
     .cat-shelf {
-        height: 190px;
+        height: 215px;
     }
 }
