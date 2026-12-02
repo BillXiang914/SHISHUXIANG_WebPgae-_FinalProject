@@ -164,17 +164,46 @@ li { margin-bottom: 6px; }
     position: relative;
 }
 
-/* 引言里的文字不要伸到书架下面去。
-   The text must not run underneath the shelf. */
-.section-page-intro > h2,
-.section-page-intro > p {
-    max-width: 50%;
+/* 引言这一块排成两栏：左边是标题和说明，右边是书架。
+   这样书架有自己的位置，永远不会压到左边的字。
+   The intro is laid out in two columns: the heading and the text on the
+   left, the shelf in a column of its own on the right. The shelf therefore
+   has a home of its own and can never land on top of the words. */
+.section-page-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "title"
+        "text"
+        "filter"
+        "shelf";
+    row-gap: 0;
+    align-items: start;
 }
 
-/* 筛选按钮那一行也要让开书架。
-   The filter buttons have to keep clear of the shelf as well. */
+.section-page-intro > h2 {
+    grid-area: title;
+    max-width: 100%;
+}
+
+.section-page-intro > p {
+    grid-area: text;
+    max-width: 760px;
+}
+
 .section-page-intro > .filter-bar {
-    max-width: 50%;
+    grid-area: filter;
+    max-width: 100%;
+}
+
+.cat-shelf {
+    grid-area: shelf;
+    margin-top: 26px;
+    /* 架子自己居中，不要拉满整行  |  The shelf centres itself */
+    width: 100%;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* 分隔线（hr）的样式  |  Style for the horizontal rule */
@@ -3371,11 +3400,8 @@ h3 .en-text {
 /* ---- 放书架的容器 ---- */
 /* The box that holds the shelf */
 .cat-shelf {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 600px;
-    height: 300px;
+    position: relative;
+    height: 420px;
     pointer-events: none;
 }
 
@@ -3420,10 +3446,10 @@ h3 .en-text {
 /* A book standing on the shelf, cover facing out */
 .cat-shelf-book {
     position: absolute;
-    bottom: 38px;
+    bottom: 40px;
     /* 书的宽度由 JavaScript 决定，这里先给一个默认值 */
     /* The width is set by JavaScript; this is only the starting value */
-    width: 92px;
+    width: 142px;
     /* 书脊朝外的一本书 */
     /* A book with its spine facing out */
     border-radius: 3px 5px 5px 3px;
@@ -3451,8 +3477,11 @@ h3 .en-text {
 .cat-shelf-book img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    /* 盒子是照着封面画的，所以直接铺满 */
+    /* The box is drawn around the cover, so the picture fills it */
+    object-fit: fill;
     display: block;
+    background: #f4f1e8;
 }
 
 /* 书下面的一点点厚度，做成书口的样子 */
@@ -3462,10 +3491,10 @@ h3 .en-text {
     left: 0;
     right: 0;
     bottom: 0;
-    height: 22%;
+    height: 16%;
     background: linear-gradient(
         to top,
-        rgba(10, 25, 50, 0.42) 0%,
+        rgba(10, 25, 50, 0.30) 0%,
         rgba(10, 25, 50, 0) 100%
     );
     pointer-events: none;
@@ -3528,8 +3557,8 @@ h3 .en-text {
     left: 0;
     right: 0;
     top: 0;
-    text-align: right;
-    font-size: 12.5px;
+    text-align: center;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: var(--color-primary);
@@ -3551,40 +3580,34 @@ h3 .en-text {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -6px;
-    text-align: right;
-    font-size: 10.5px;
+    bottom: 2px;
+    text-align: center;
+    font-size: 11.5px;
     color: var(--color-text-light, #8a94a6);
 }
 
 .cat-shelf-note .en-text {
-    display: none;
+    margin-left: 5px;
 }
 
 /* ---- 窄屏：书架排到下面去 ---- */
 /* On a narrow screen the shelf moves below the text */
-@media screen and (max-width: 1100px) {
-    .section-page-intro > h2,
-    .section-page-intro > p,
-    .section-page-intro > .filter-bar {
-        max-width: 100%;
-    }
-
+@media screen and (max-width: 1240px) {
     .cat-shelf {
-        position: relative;
-        width: 100%;
-        height: 250px;
-        margin-top: 18px;
+        max-width: 100%;
+        height: 380px;
     }
+}
 
-    .cat-shelf-title,
-    .cat-shelf-note {
-        text-align: center;
+@media screen and (max-width: 900px) {
+    .cat-shelf {
+        height: 330px;
     }
 }
 
 @media screen and (max-width: 560px) {
     .cat-shelf {
-        height: 215px;
+        height: 270px;
+        margin-top: 18px;
     }
 }

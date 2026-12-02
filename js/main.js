@@ -1543,6 +1543,27 @@ function initCatalogueShelf() {
         { cn: "普通物理", en: "General Physics", img: "images/普通物理.jpg" }
     ];
 
+    /* 每张封面的长宽比。封面图有的是方的，有的是长的，
+       这里记住每张图自己的比例，画架子的时候照着它画。
+       The shape of each cover. Some of them are nearly square and some
+       are tall, so each one is remembered and the shelf is drawn to
+       fit it. */
+    var RATIO = {
+        "活着": 300 / 688,
+        "小王子": 330 / 495,
+        "人类简史": 300 / 300,
+        "平凡的世界": 474 / 474,
+        "人间失格": 300 / 349,
+        "追风筝的人": 300 / 426,
+        "乡土中国": 300 / 376,
+        "消费社会": 300 / 436,
+        "国家与社会": 300 / 301,
+        "高等数学": 300 / 300,
+        "数据结构": 300 / 300,
+        "计算机网络": 300 / 415,
+        "普通物理": 300 / 334
+    };
+
     /* 打乱 thirteen 本书，取前几本。 */
     /* Shuffle the thirteen books and take the first few. */
     function shuffle(list) {
@@ -1559,34 +1580,27 @@ function initCatalogueShelf() {
         return copy;
     }
 
+    /* 书架能放书的宽度。要按架子实际宽度来算，
+       这样窄屏的时候书也能铺开。
+       How much room the shelf gives to the books. It is worked out from
+       the real width of the shelf, so the books spread out on a narrow
+       screen as well. */
+    var span = Math.max(240, shelf.clientWidth - 24);
+
     /* 每本书在架子上的位置：大小、倾斜、层级。 */
     /* Where each book sits on the shelf: its size, its lean and its layer. */
-    function place(el, index, total) {
-        /* 每一本书的大小差一点点，看起来才自然。 */
-        /* Each book is a little different in size, so the row looks natural. */
-        var width = Math.min(104, (span / total) * 0.82) * (0.86 + Math.random() * 0.14);
-
-        /* 封面图是竖着的，所以高度按比例算出来。 */
-        /* The covers are upright, so the height follows from the width. */
-        var height = width * 1.42;
-
-        /* 书架能放书的宽度。要按架子实际宽度来算，
-           这样窄屏的时候书也能铺开。
-           How much room the shelf gives to the books. It is worked out from
-           the real width of the shelf, so the books spread out on a narrow
-           screen as well. */
-        var span = Math.max(200, shelf.clientWidth - 22);
-
-        /* 每一本书分到一个槽，槽里再轻轻挪一点，
-           这样书都站在木板上，又不会排得死板。
-           Each book gets a slot of its own and is nudged inside it, so the
-           books all stand on the board without looking too neat. */
-        var slot = span / total;
-        var left = 6 + index * slot + Math.max(0, slot - width) * (0.25 + Math.random() * 0.5);
+    function place(el, index, total, scale) {
+        /* 每本书的高度一样，宽度按自己封面的比例算，
+           这样宽的封面不会两边留白，高的封面也不会被压扁。
+           Every book is the same height and its width follows the shape of
+           its own cover, so a wide cover has no empty margins and a tall
+           cover is not squashed. */
+        var ratio = RATIO[el.dataset.book] || 0.72;
+        var height = 208 * scale;
+        var width = height * ratio;
 
         el.style.width = width.toFixed(1) + "px";
         el.style.height = height.toFixed(1) + "px";
-        el.style.left = left.toFixed(1) + "px";
 
         /* 每本书往旁边歪一点点，像真的靠在架子上。 */
         /* Each book leans a little to one side, as if it were really
@@ -1601,6 +1615,51 @@ function initCatalogueShelf() {
         /* 呼吸到一半时停一下，看起来才像在晃。 */
         /* Pause for a moment halfway through the breath. */
         el.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+    }
+
+    /* 把这一排书摆开：先算出每本书有多宽，再一个挨一个
+       排在木板上，中间留一点空隙。
+       Spread the row out: work out how wide each book is, then line them up
+       on the board one after another with a little space between. */
+    function layOut() {
+        var widths = books.map(function (el) {
+            return parseFloat(el.style.width) || 0;
+        });
+
+        var totalWidth = widths.reduce(function (a, b) { return a + b; }, 0);
+        var gap = Math.max(8, (span - totalWidth) / (books.length - 1));
+
+        var cursor = 4;
+
+        books.forEach(function (el, index) {
+            el.style.left = cursor.toFixed(1) + "px";
+            cursor += widths[index] + gap;
+        });
+    }
+
+    /* 屏幕窄的时候，书要一起缩小，不然右边那本会掉出画面。
+       On a narrow screen the books have to shrink together, otherwise the
+       one on the right falls out of the picture. */
+    function fitScale() {
+        var ratios = books.map(function (el) {
+            return RATIO[el.dataset.book] || 0.72;
+        });
+
+        var wantedHeight = 208;
+
+        /* 五本书并排要有多宽。 */
+        /* How wide five books side by side would be. */
+        var fullWidth = ratios.reduce(function (a, b) { return a + b; }, 0) * wantedHeight;
+
+        /* 架子有多宽。 */
+        /* How wide the shelf is. */
+        var room = span - 8;
+
+        if (fullWidth <= room) {
+            return 1;
+        }
+
+        return room / fullWidth;
     }
 
     /* 摆书：随机挑几本，把封面放上去。 */
@@ -1618,9 +1677,18 @@ function initCatalogueShelf() {
             el.setAttribute("aria-label", book.cn + " " + book.en);
 
             el.classList.remove("is-starred");
-
-            place(el, index, books.length);
         });
+
+        /* 屏幕窄就把书一起缩小，先算出缩放比例。 */
+        /* On a narrow screen the books shrink together, so work out the
+           scale first. */
+        var scale = fitScale();
+
+        books.forEach(function (el, index) {
+            place(el, index, books.length, scale);
+        });
+
+        layOut();
 
         /* 最受欢迎的那一本：也就是最新登记的那一本，
            也就是数据里最后那本。这里给它一个金色角标。
