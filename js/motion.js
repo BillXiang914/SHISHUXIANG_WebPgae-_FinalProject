@@ -1,0 +1,276 @@
+/* ==========================================================================
+   拾书巷 · 动效层 motion.js
+   Shishuxiang · Motion Layer
+   --------------------------------------------------------------------------
+   这个文件只负责"什么时候动"，不碰任何业务逻辑。
+   它不改动数据、不改名、不删除任何已有功能，
+   只是在已有的元素上多挂一个 class、写一个 CSS 变量。
+
+   This file only decides when things move. It touches no business logic.
+   It changes no data, renames nothing and removes nothing. It only hangs
+   one extra class on the existing elements and writes one CSS variable.
+   ========================================================================== */
+
+/* ==========================================================================
+   第 1 部分：能力检测
+   PART 1: CAPABILITY DETECTION
+   --------------------------------------------------------------------------
+   这一段只读环境，不改环境。
+   这一段决定了两件事：要不要关闭模糊和错峰，以及要不要尊重系统的
+   "减少动态效果"设置。
+
+   This block only reads the environment. It decides two things: whether
+   to drop the blur and the stagger, and whether to respect the system's
+   request for less motion.
+   ========================================================================== */
+
+var MOTION_LITE = false;      /* 低性能设备  Low-powered device */
+var MOTION_REDUCED = false;   /* 系统要求减少动效  The system asks for less motion */
+
+/* ---- 系统偏好：prefers-reduced-motion  |  The system preference ---- */
+if (window.matchMedia) {
+    var mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    MOTION_REDUCED = mqReduced.matches;
+
+    /* 偏好可以在运行中改变，这里跟着变  |  The preference can change while the page is open */
+    var onReducedChange = function (event) {
+        MOTION_REDUCED = event.matches;
+        document.documentElement.classList.toggle("mx-reduced", MOTION_REDUCED);
+    };
+
+    if (typeof mqReduced.addEventListener === "function") {
+        mqReduced.addEventListener("change", onReducedChange);
+    } else if (typeof mqReduced.addListener === "function") {
+        mqReduced.addListener(onReducedChange);
+    }
+}
+
+/* ---- 低性能设备判断  |  Picking out low-powered devices ---- */
+(function detectLiteDevice() {
+    var memory = navigator.deviceMemory;           /* 内存 GB  Memory in GB */
+    var cores = navigator.hardwareConcurrency;   /* 核心数  Core count */
+    var saveData = navigator.connection && navigator.connection.saveData === true;
+
+    if (saveData || (typeof memory === "number" && memory <= 4) ||
+        (typeof cores === "number" && cores <= 4)) {
+        MOTION_LITE = true;
+    }
+})();
+
+/* ---- 把结果写到 html 上，CSS 靠它判断  |  The CSS reads the result from here ---- */
+document.documentElement.classList.toggle("mx-lite", MOTION_LITE);
+document.documentElement.classList.toggle("mx-reduced", MOTION_REDUCED);
+
+/* ==========================================================================
+   第 2 部分：滚动入场
+   PART 2: REVEAL ON SCROLL
+   --------------------------------------------------------------------------
+   用 IntersectionObserver 观察带 .mx-reveal 的元素，
+   进入画面时加上 .mx-in，就动起来了。
+   观察一次就不再观察，所以不会来回闪。
+
+   An IntersectionObserver watches the elements marked .mx-reveal. When one
+   comes into view it gets .mx-in and the motion starts. It is unobserved
+   straight away, so nothing ever flickers back.
+   ========================================================================== */
+
+/* 一个容器里的元素按顺序错峰  |  The elements inside one container step forward in turn */
+function mxGroupBy(selector, containerSelector) {
+    var groups = {};
+    var nodes = document.querySelectorAll(selector);
+
+    for (var i = 0; i < nodes.length; i++) {
+        var container = nodes[i].closest(containerSelector);
+        var key = container ? (container.id || container.className || "mx-default") : "mx-default";
+        if (!groups[key]) {
+            groups[key] = [];
+        }
+        groups[key].push(nodes[i]);
+    }
+
+    return groups;
+}
+
+/* ---- 给一组元素排好错峰顺序  |  Numbering a group for the stagger ---- */
+function mxApplyStagger(nodes) {
+    for (var i = 0; i < nodes.length; i++) {
+        /* 超过上限就不再累加，避免最后一个等太久  |  Past the cap the delay stops growing */
+        var index = Math.min(i, 8);
+        nodes[i].style.setProperty("--mx-i", index);
+    }
+}
+
+/* ---- 给一组元素挂上入场类  |  Marking a group for the entrance ---- */
+function mxPrepare(nodes) {
+    for (var i = 0; i < nodes.length; i++) {
+        nodes[i].classList.add("mx-reveal");
+    }
+    mxApplyStagger(nodes);
+
+    /* 强制浏览器先算一次样式，这样初始的透明状态落实了，
+       后面加上 .mx-in 的时候过渡才会真的跑起来，元素不会先闪一下再动。
+       Force one style calculation so the transparent starting state is
+       committed. The transition then runs properly when .mx-in arrives,
+       instead of the element flashing before it moves. */
+    if (nodes.length > 0) {
+        void nodes[0].offsetHeight;
+    }
+}
+
+/* ---- 主入口  |  The main entrance routine ---- */
+function initMotionReveal() {
+    /* 卡片：首页画廊和书单页网格  |  The cards on the home page and in the catalogue */
+    /* 入场类挂在外层的链接上，内层的卡片留给悬停动效，两层各管各的
+       The entrance class goes on the outer link and the card inside keeps
+       the hover motion, so the two never touch the same transform. */
+    var cardGroups = mxGroupBy(".book-card-link", ".gallery-container, .book-grid");
+
+    for (var key in cardGroups) {
+        if (Object.prototype.hasOwnProperty.call(cardGroups, key)) {
+            mxPrepare(cardGroups[key]);
+        }
+    }
+
+    /* 系统要求减少动效时，什么都不用做，CSS 会直接显示全部内容
+       When the system asks for less motion there is nothing to do here.
+       The CSS simply shows everything. */
+    if (MOTION_REDUCED || MOTION_LITE) {
+        var ready = document.querySelectorAll(".mx-reveal");
+        for (var r = 0; r < ready.length; r++) {
+            ready[r].classList.add("mx-in");
+        }
+        return;
+    }
+
+    /* 浏览器不支持观察工具，就直接全部显示
+       If the browser has no observer, everything is simply shown. */
+    if (!("IntersectionObserver" in window)) {
+        var all = document.querySelectorAll(".mx-reveal");
+        for (var a = 0; a < all.length; a++) {
+            all[a].classList.add("mx-in");
+        }
+        return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+            var entry = entries[i];
+            if (!entry.isIntersecting) {
+                continue;
+            }
+            entry.target.classList.add("mx-in");
+            /* 进场完成后不再观察  |  Once it has arrived it is left alone */
+            observer.unobserve(entry.target);
+        }
+    }, {
+        /* 露出一点点就开始，比完全进入画面早一点  |  Start as soon as a sliver shows */
+        threshold: 0.08,
+        /* 提前 40px 备好  |  Get it ready a little before it arrives */
+        rootMargin: "0px 0px -40px 0px"
+    });
+
+    var targets = document.querySelectorAll(".mx-reveal");
+    for (var t = 0; t < targets.length; t++) {
+        observer.observe(targets[t]);
+    }
+}
+
+/* ==========================================================================
+   第 3 部分：分类筛选
+   PART 3: THE CATEGORY FILTER
+   --------------------------------------------------------------------------
+   筛选按钮被点一下之后，新出现的分组轻轻淡入。
+   这里不改动原来的筛选逻辑，只是在按钮上多听一个点击，
+   然后给"刚刚露出来的分组"挂一个入场类。
+
+   The original filtering is left alone. This only listens for the click on
+   top of it and hangs an entrance class on the groups that have just
+   appeared.
+   ========================================================================== */
+
+function initMotionFilter() {
+    var buttons = document.querySelectorAll(".filter-btn");
+    var groups = document.querySelectorAll(".section-book-group");
+
+    if (buttons.length === 0 || groups.length === 0) {
+        return;
+    }
+
+    /* 系统要求减少动效或者设备性能不足，就不加这个类
+       No class is added when the system asks for less motion or the device
+       is slow. */
+    if (MOTION_REDUCED || MOTION_LITE) {
+        return;
+    }
+
+    for (var b = 0; b < buttons.length; b++) {
+        buttons[b].addEventListener("click", function (event) {
+            /* 每次点击都再看一次，因为系统的偏好可能在运行中改变
+               Check again on every click, because the system preference can
+               change while the page is open. */
+            if (MOTION_REDUCED || MOTION_LITE) {
+                return;
+            }
+
+            /* 直接读按钮上的 data-filter，自己算出哪些分组应该显示。
+               不依赖原来的筛选逻辑跑到哪一步，所以顺序不会出问题。
+               Read the data-filter off the button and work out for ourselves
+               which groups should be showing. This does not depend on how
+               far the original filter has got, so the order cannot go wrong. */
+            var category = event.currentTarget.getAttribute("data-filter");
+
+            /* 等原来的筛选逻辑跑完（它在同一个按钮上，但先注册，
+               所以先执行），再来看哪些分组露出来了。
+               Let the original filter run first. It is on the same button but
+               was registered earlier, so it goes first. */
+            window.setTimeout(function () {
+                for (var i = 0; i < groups.length; i++) {
+                    var group = groups[i];
+
+                    /* 这个分组在这个分类下应该显示吗？
+                       Should this group be showing under this category? */
+                    var shouldShow = (category === "all") ||
+                        (group.getAttribute("data-category") === category);
+
+                    /* 实际也显示着，并且它现在没有藏起来
+                       It is actually showing, and it is not hidden right now */
+                    if (!shouldShow || group.classList.contains("is-hidden")) {
+                        continue;
+                    }
+
+                    group.classList.remove("mx-filter-in");
+                    /* 强制重排，让同一个按钮反复点击时动画能重新播
+                       Force one reflow so the animation plays again when the
+                       same button is clicked twice. */
+                    void group.offsetHeight;
+                    group.classList.add("mx-filter-in");
+
+                    /* 动画结束后摘掉类，避免一直占着
+                       Take the class off once the animation is done, so it
+                       does not sit there for good. */
+                    window.setTimeout(function (target) {
+                        return function () {
+                            target.classList.remove("mx-filter-in");
+                        };
+                    }(group), 420);
+                }
+            }, 0);
+        });
+    }
+}
+
+/* ==========================================================================
+   第 4 部分：启动
+   PART 4: STARTING UP
+   ========================================================================== */
+
+function startMotion() {
+    initMotionReveal();
+    initMotionFilter();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startMotion);
+} else {
+    startMotion();
+}

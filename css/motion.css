@@ -1,0 +1,503 @@
+/* ==========================================================================
+   拾书巷 · 动效层 motion.css
+   Shishuxiang · Motion Layer
+   --------------------------------------------------------------------------
+   这个文件只放"动效"，不放任何布局和业务样式。
+   本文件在 css/style.css 之后加载，所以同名规则以本文件为准。
+
+   This file holds motion only. It carries no layout or business styling.
+   It is loaded after css/style.css, so rules here win over the same
+   specificity there.
+
+   动效基线（React Bits 60% 强度）|  Motion baseline (60% intensity)
+   --------------------------------------------------------------------------
+     入场位移 12–20px、缩放 0.97–1.0、模糊 ≤4px
+     时长 280–420ms、错峰 40–70ms
+     进场缓动 cubic-bezier(0.22, 1, 0.36, 1)
+     颜色缓动 cubic-bezier(0.4, 0, 0.2, 1)
+     只动 transform / opacity / filter
+   ========================================================================== */
+
+/* ==========================================================================
+   第 0 部分：动效令牌
+   PART 0: MOTION TOKENS
+   ========================================================================== */
+
+:root {
+    /* 缓动曲线  |  Easing curves */
+    --mx-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);   /* 进场  Enter */
+    --mx-ease-color: cubic-bezier(0.4, 0, 0.2, 1);     /* 颜色与尺寸  Colour and size */
+
+    /* 时长  |  Durations */
+    --mx-dur-enter: 360ms;   /* 进场 280–420ms 区间  Mid of the enter range */
+    --mx-dur-micro: 280ms;   /* 微交互  Micro-interaction */
+    --mx-dur-fade: 180ms;    /* 显隐切换  Show / hide */
+
+    /* 错峰  |  Stagger */
+    --mx-stagger: 50ms;      /* 40–70ms 区间  Mid of the stagger range */
+    --mx-stagger-max: 8;     /* 超过 8 个不再累加  Stops growing past eight */
+
+    /* 位移与缩放  |  Travel and scale */
+    --mx-rise: 16px;         /* 12–20px 区间  Mid of the travel range */
+    --mx-scale-from: 0.98;   /* 0.97–1.0 区间  Mid of the scale range */
+    --mx-blur: 3px;          /* ≤4px  Upper limit is four pixels */
+
+    /* 悬停  |  Hover */
+    --mx-hover-lift: 4px;    /* ≤4px  Upper limit is four pixels */
+    --mx-cover-scale: 1.04;  /* 封面放大  Cover zoom */
+}
+
+/* ==========================================================================
+   第 1 部分：书籍卡片列表
+   PART 1: THE BOOK CARD LIST
+   --------------------------------------------------------------------------
+   入场时卡片从下方 16px、缩小 2%、带 3px 模糊滑入原位，
+   同排的卡片按 50ms 依次错峰。
+   The cards slide up into place from 16px below, two per cent smaller and
+   three pixels out of focus. Cards in the same row step forward 50ms apart.
+
+   入场的变换放在外层的 .book-card-link 上，悬停的变换放在里面的卡片上，
+   两层互不覆盖。The entrance transform lives on the outer .book-card-link
+   and the hover transform on the card inside it, so the two never fight.
+   ========================================================================== */
+
+/* ---- 入场之前的样子  |  The state before the card appears ---- */
+.mx-reveal {
+    opacity: 0;
+    transform: translate3d(0, var(--mx-rise), 0) scale(var(--mx-scale-from));
+    transition:
+        opacity var(--mx-dur-enter) var(--mx-ease-enter),
+        transform var(--mx-dur-enter) var(--mx-ease-enter);
+    /* 错峰延迟由 JavaScript 写进 --mx-i  |  JavaScript writes the index into --mx-i */
+    transition-delay: calc(var(--mx-i, 0) * var(--mx-stagger));
+    will-change: transform, opacity;
+}
+
+/* 模糊只加在封面上，不加在整张卡片上。
+   书名、价格和品相这些文字始终保持清楚，模糊只是书封本身的进出场。
+   The blur sits on the cover only, never on the whole card. The title, the
+   price and the condition stay sharp; only the cover fades into focus. */
+.book-card-link.mx-reveal img {
+    filter: blur(var(--mx-blur));
+    transition:
+        filter var(--mx-dur-enter) var(--mx-ease-enter),
+        transform var(--mx-dur-micro) var(--mx-ease-color);
+    transition-delay: calc(var(--mx-i, 0) * var(--mx-stagger));
+}
+
+/* ---- 已经入场的卡片  |  A card that has arrived ---- */
+.mx-reveal.mx-in {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
+}
+
+.book-card-link.mx-reveal.mx-in img {
+    filter: blur(0);
+}
+
+/* ---- 卡片本身的过渡：悬停上浮与封面放大  |  The card itself ---- */
+.gallery-book-card,
+.book-grid-card {
+    transition:
+        box-shadow var(--mx-dur-micro) var(--mx-ease-color),
+        transform var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+.gallery-book-card img,
+.book-grid-card img {
+    transition: transform var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* ---- 悬停：卡片上浮 4px，封面放大到 1.04  |  On hover ---- */
+@media (hover: hover) and (pointer: fine) {
+    .book-card-link:hover .gallery-book-card,
+    .book-card-link:hover .book-grid-card {
+        transform: translateY(var(--mx-hover-lift));
+        box-shadow: var(--shadow-card-hover);
+    }
+
+    .book-card-link:hover .gallery-book-card img,
+    .book-card-link:hover .book-grid-card img {
+        transform: scale(var(--mx-cover-scale));
+    }
+}
+
+/* ---- 触屏：关掉悬停效果  |  Touch devices have no hover ---- */
+@media (hover: none) {
+    .book-card-link:hover .gallery-book-card,
+    .book-card-link:hover .book-grid-card,
+    .gallery-book-card:hover img,
+    .book-grid-card:hover img {
+        transform: none;
+    }
+}
+
+/* ---- 搜索命中的卡片：把原来的弹跳收敛到基线以内  |  The search hit ---- */
+.book-grid-card.search-hit {
+    animation: mxSearchPop 400ms var(--mx-ease-enter);
+}
+
+/* 动画里始终保留那 4px 上浮，弹完不会突然掉下来
+   The four-pixel lift stays in the keyframes, so the card does not drop
+   back down when the animation ends. */
+@keyframes mxSearchPop {
+    0%   { transform: translateY(-4px) scale(0.98); }
+    60%  { transform: translateY(-4px) scale(1.02); }
+    100% { transform: translateY(-4px) scale(1); }
+}
+
+/* ==========================================================================
+   第 2 部分：首屏 Hero 与搜索
+   PART 2: THE HERO AND THE SEARCH BOX
+   --------------------------------------------------------------------------
+   Hero 左栏的文字依次进场：16px 上移、360ms、错峰 60ms。
+   原来的 heroIn 是 0.7s ease、错峰 0.1/0.3/0.5s，偏慢偏硬，这里收一收。
+   The hero text arrives in turn: 16px of travel, 360ms, 60ms apart. The
+   original heroIn ran 0.7s on a plain ease curve, which was slow and hard,
+   so it is tightened here.
+
+   搜索框只做聚焦时的微缩放，幅度 2%，不抢焦点。
+   The search box only shrinks by two per cent on focus. It stays quiet.
+   ========================================================================== */
+
+/* ---- Hero 文字依次进场  |  The hero text arrives in turn ---- */
+.hero-animate {
+    opacity: 0;
+    transform: translateY(var(--mx-rise));
+    animation: mxHeroIn var(--mx-dur-enter) var(--mx-ease-enter) forwards;
+}
+
+/* 错峰 60ms，比卡片略宽，因为这里只有三个元素
+   Sixty milliseconds apart, a little wider than the cards because there
+   are only three of them here. */
+.hero-animate-1 { animation-delay: 0ms; }
+.hero-animate-2 { animation-delay: 60ms; }
+.hero-animate-3 { animation-delay: 120ms; }
+
+@keyframes mxHeroIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 低性能设备用的纯淡入版本
+   The plain fade used on low-powered devices. */
+@keyframes mxHeroFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* ---- 搜索框：聚焦时轻微缩放  |  The search box on focus ---- */
+.header-search input {
+    transition:
+        border-color var(--mx-dur-micro) var(--mx-ease-color),
+        box-shadow var(--mx-dur-micro) var(--mx-ease-color),
+        background-color var(--mx-dur-micro) var(--mx-ease-color),
+        transform var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* 聚焦时缩到 98%，离开时回到 100%
+   两种写法都留着：有些环境下 :focus 不匹配，:focus-within 更稳。
+   Down to ninety-eight per cent on focus and back to full on the way out.
+   Both forms are kept: in some environments :focus does not match, while
+   :focus-within is steadier. */
+.header-search input:focus,
+.header-search input:focus-within {
+    transform: scale(0.98);
+}
+
+/* 展开的动画也换成基线里的缓动与时长
+   The opening animation uses the baseline curve and duration too. */
+.header-search {
+    transition:
+        flex-basis var(--mx-dur-enter) var(--mx-ease-color),
+        max-width var(--mx-dur-enter) var(--mx-ease-color);
+}
+
+/* 英文提示淡入，别突然蹦出来
+   The English hint fades in rather than popping into place. */
+.header-search .search-extra {
+    opacity: 0;
+    transition: opacity var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+.header-search.is-expanded .search-extra {
+    display: block;
+    opacity: 1;
+}
+
+/* 一旦开始打字，英文提示让位给用户输入的文字
+   As soon as the visitor types, the English hint gives way to their words. */
+.header-search.has-text .search-extra {
+    display: none;
+    opacity: 0;
+}
+
+/* ==========================================================================
+   第 3 部分：Hero 背景光晕
+   PART 3: THE AURORA BEHIND THE HERO
+   --------------------------------------------------------------------------
+   原来三个色块一直在缓慢漂移（heroAuroraDrift 26/42/52s 无限循环）。
+   这是"持续流动渐变"，会一直占着注意力，所以改成静态。
+   静态以后光晕还是在那儿，只是不再动了。
+
+   The three blobs used to drift slowly forever on loops of 26, 42 and 52
+   seconds. That is a continuous flowing gradient, and it keeps pulling
+   the eye, so it is made static. The aurora is still there, it simply
+   no longer moves.
+
+   书架的呼吸和星星脉冲在下一部分处理。
+   The breathing shelf and the pulsing star are handled further down.
+   ========================================================================== */
+
+.hero-aurora-blob {
+    animation: none;
+}
+
+/* ==========================================================================
+   第 4 部分：Hero 3D 书封轮转
+   PART 4: THE TURNING COVERS IN THE HERO
+   --------------------------------------------------------------------------
+   轮转本身保留（它是站点的核心视觉），只把入场落定的时间收短。
+   原来的落定动画是 0.85s，收成 420ms，跟上基线的时长上限。
+
+   淡出也收一点：原来的 1.15s 偏慢，收成 560ms，交接更利落。
+
+   The rotation itself stays, because it is the heart of the page. Only the
+   settling time is shortened: 0.85s becomes 420ms, the top of the baseline
+   range. The fade out is trimmed as well, from 1.15s to 560ms, so the
+   handover feels neater.
+
+   注意：落定动画用的是独立的 translate 属性，所以不会和卡片自己
+   一直在转的 transform 打架。
+   Note: the settling animation uses the separate translate property, so it
+   does not fight the transform that keeps the card turning.
+   ========================================================================== */
+
+.hero-ring-card.is-current > .hero-ring-face,
+.hero-ring-card.is-current > .hero-ring-back {
+    animation-duration: 420ms;
+    animation-timing-function: var(--mx-ease-enter);
+}
+
+.hero-ring-card.is-leaving {
+    transition: opacity 560ms var(--mx-ease-color);
+}
+
+/* ==========================================================================
+   第 5 部分：分类筛选
+   PART 5: THE CATEGORY FILTER
+   --------------------------------------------------------------------------
+   按钮：底部有一条短线，选中时它从中间向两边展开。
+   颜色变化走基线里的颜色缓动。
+
+   分组：筛选之后新出现的分组淡入并轻轻上移 12px。
+   因为隐藏用的是 display:none（无法过渡），所以由 JavaScript 在切换的
+   那一刻挂一个 mx-filter-in 类，动画结束后自动摘掉。
+
+   表格：不做事行动效。行是被筛选逻辑控制的 display:none，
+   行级动画会和筛选打架，而且表格本身是用来读数的，不该闪。
+
+   The buttons carry a short line underneath that opens from the middle when
+   it is chosen. The colour changes use the baseline colour curve.
+
+   The groups fade in and move up twelve pixels after a filter is applied.
+   Hiding uses display:none, which cannot be transitioned, so JavaScript
+   hangs an mx-filter-in class at the moment of the switch and removes it
+   again when the animation is over.
+
+   The table gets no row motion. Its rows are controlled by display:none in
+   the filter logic, so row animation would fight with it, and a table is
+   read, not watched.
+   ========================================================================== */
+
+/* ---- 筛选按钮  |  The filter buttons ---- */
+.filter-btn {
+    position: relative;
+    overflow: hidden;
+    transition:
+        background-color var(--mx-dur-micro) var(--mx-ease-color),
+        color var(--mx-dur-micro) var(--mx-ease-color),
+        border-color var(--mx-dur-micro) var(--mx-ease-color),
+        transform var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* 底下那条短线：默认收在中间  |  The short line underneath */
+.filter-btn::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 0;
+    height: 2px;
+    transform: translateX(-50%);
+    background-color: currentColor;
+    opacity: 0.75;
+    transition: width var(--mx-dur-micro) var(--mx-ease-color);
+}
+
+/* 选中时短线向两边展开  |  It opens out when the button is chosen */
+.filter-btn.active::after {
+    width: 60%;
+}
+
+/* 没选中的按钮，悬停时轻轻按下去一点
+   The buttons that are not chosen dip in a little on hover. */
+@media (hover: hover) and (pointer: fine) {
+    .filter-btn:not(.active):hover {
+        transform: translateY(-2px);
+    }
+}
+
+@media (hover: none) {
+    .filter-btn:not(.active):hover {
+        transform: none;
+    }
+}
+
+/* ---- 筛选后出现的分组  |  A group that appears after the filter ---- */
+.mx-filter-in {
+    /* 自然状态写清楚：动画关掉或者被打断时，元素要回到这个状态，
+       不能停在关键帧的起始帧上。
+       The natural state is written out, so that when the animation is off
+       or interrupted the element returns here instead of stopping on the
+       first keyframe. */
+    opacity: 1;
+    transform: translateY(0);
+    animation: mxFilterIn var(--mx-dur-enter) var(--mx-ease-enter);
+}
+
+@keyframes mxFilterIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   第 9 部分：降级
+   PART 9: DEGRADATION
+   --------------------------------------------------------------------------
+   低性能设备只保留基础淡入；系统要求减少动态效果时，位移、缩放与模糊全部归零。
+   Low-powered devices keep a plain fade. When the system asks for less
+   motion, the travel, the scale and the blur all go to zero.
+   ========================================================================== */
+
+/* ---- 低性能设备：基础淡入  |  Low-powered devices: plain fade ---- */
+.mx-lite .mx-reveal {
+    transform: none;
+    transition: opacity var(--mx-dur-enter) linear;
+    transition-delay: 0ms;
+}
+
+.mx-lite .mx-reveal.mx-in {
+    transform: none;
+}
+
+.mx-lite .book-card-link.mx-reveal img {
+    filter: none;
+    transition: none;
+}
+
+/* 低性能设备：Hero 文字只淡入，不位移；搜索框不缩放
+   Low-powered devices: the hero text only fades in and the search box
+   does not shrink. */
+.mx-lite .hero-animate {
+    transform: none;
+    animation-name: mxHeroFade;
+    animation-duration: var(--mx-dur-enter);
+}
+
+.mx-lite .header-search input:focus,
+.mx-lite .header-search input:focus-within {
+    transform: none;
+}
+
+/* 低性能设备：筛选切换直接显示，不做淡入
+   注意必须显式写 opacity 和 transform。把动画关掉不算完，
+   因为动画的起始帧还会留着 opacity:0 和位移，元素会停在半透明状态。
+   Low-powered devices: the filter switch shows straight away, with no fade.
+   Note that opacity and transform have to be written out. Turning the
+   animation off is not enough, because its first frame still carries
+   opacity:0 and the offset, and the element would sit half transparent. */
+.mx-lite .mx-filter-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+
+/* ---- 系统设置：减少动态效果  |  The system asks for less motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    .mx-reveal,
+    .mx-reveal.mx-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        transition-delay: 0ms;
+        will-change: auto;
+    }
+
+    .book-card-link.mx-reveal img {
+        filter: none;
+        transition: none;
+    }
+
+    .book-card-link:hover .gallery-book-card,
+    .book-card-link:hover .book-grid-card,
+    .gallery-book-card:hover img,
+    .book-grid-card:hover img,
+    .book-grid-card.search-hit {
+        transform: none;
+        animation: none;
+        transition: none;
+    }
+
+    /* Hero 文字直接显示，不做入场位移
+       The hero text shows straight away, with no entrance travel. */
+    .hero-animate {
+        opacity: 1;
+        transform: none;
+        animation: none;
+        transition: none;
+    }
+
+    /* 搜索框只保留边框与阴影的颜色变化，缩放归零
+       The search box keeps only its colour changes, the scale goes to zero. */
+    .header-search input,
+    .header-search input:focus,
+    .header-search input:focus-within {
+        transform: none;
+        transition:
+            border-color var(--mx-dur-micro) var(--mx-ease-color),
+            box-shadow var(--mx-dur-micro) var(--mx-ease-color),
+            background-color var(--mx-dur-micro) var(--mx-ease-color);
+    }
+
+    .header-search .search-extra {
+        transition: none;
+    }
+
+    /* 筛选切换直接显示，不做淡入
+       The filter switch shows straight away, with no fade. */
+    .mx-filter-in {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    /* 按钮的短线也停掉，只留颜色变化
+       The short line under the button stops too, only the colour stays. */
+    .filter-btn::after {
+        transition: none;
+    }
+}
