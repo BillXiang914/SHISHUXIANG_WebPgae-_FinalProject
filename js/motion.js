@@ -400,15 +400,17 @@ function initMotionShelf() {
 
     /* ---- 2. 每本书的浮动错开  |  Staggering the float ---- */
     /* main.js 给每本书设过动画的时长和延迟，那是给原来的呼吸动画用的。
-       现在换成浮动，所以重新给一套更慢的。
+       现在换成浮动，所以重新给一套节奏更快的，
+       这样书在架上明显是在动的，一眼就看得出来。
        main.js had set a duration and a delay for the old breathing. Now
-       that the float has taken its place, a slower set is put in. */
+       that the float has taken its place, a quicker set is put in, so the
+       books are plainly moving and it is easy to see at a glance. */
     var floats = shelf.querySelectorAll(".cat-shelf-book");
 
     for (var f = 0; f < floats.length; f++) {
-        /* 每本书的时长在 5.4 秒到 7.6 秒之间
-           The duration lies between 5.4 and 7.6 seconds for each book. */
-        floats[f].style.animationDuration = (5.4 + Math.random() * 2.2).toFixed(2) + "s";
+        /* 每本书的时长在 3.6 秒到 5.4 秒之间
+           The duration lies between 3.6 and 5.4 seconds for each book. */
+        floats[f].style.animationDuration = (3.6 + Math.random() * 1.8).toFixed(2) + "s";
 
         /* 起始时刻往后错开，负数表示从动画中途开始
            The start is pushed back, and a negative number means it begins
