@@ -172,7 +172,22 @@ body {
 .section-faq,
 .section-notice,
 .section-page-intro,
-.section-book-detail {
+.section-book-detail,
+/* 下面这三个原来漏掉了。
+   漏掉的结果是这些区块里的正文直接压在夜空上，
+   深灰蓝的字和深蓝的背景撞在一起，只有 1.62:1，看不见。
+   （书单页的"购书小贴士"、书单页的书籍分组和价格参考，
+     以及登记页的表单区）
+
+   These three were missing. Because of that the body text in them sat
+   straight on the night sky, and dark grey blue on dark blue was
+   1.62:1 and unreadable. (The buying tips on the catalogue page, the
+   book groups and the price reference there, and the form on the
+   register page.) */
+.section-tips,
+.section-book-group,
+.section-price,
+.section-register {
     background-color: rgba(247, 251, 255, 0.92);
     border-radius: var(--radius, 6px);
     padding-left: 26px;

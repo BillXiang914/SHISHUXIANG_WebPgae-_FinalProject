@@ -36,15 +36,47 @@
    ========================================================================== */
 :root {
     /* ---- 颜色：天蓝 + 奶黄（明亮活民）  |  COLOURS: sky blue + cream yellow (bright) ---- */
+    /* 下面这几个颜色都调深了一点。
+       原因：这些颜色要放在白色的卡片、浅蓝的表格底上，
+       原来的版本对比度不够，看不清楚。
+
+       The colours below are a little deeper than they were.
+       The reason: they sit on white cards and pale blue table fills,
+       and the old values did not have enough contrast to read well.
+
+       原来的 --color-text-muted 是 #7b8b9c，在白底上只有 3.49:1，
+       改�� #55677c 之后是 5.81:1。
+       The old --color-text-muted was #7b8b9c, only 3.49:1 on white;
+       #55677c gives 5.81:1.
+
+       原来的 --color-primary 是 #2a7fd4，白底上 4.13:1，
+       改成 #1b5faa 之后是 6.43:1。
+       The old --color-primary was #2a7fd4, 4.13:1 on white;
+       #1b5faa gives 6.43:1.
+
+       --color-secondary 是金黄，只用在浅底上，
+       所以另配一个更深的 --color-secondary-dk 给文字用。
+       --color-secondary is the cream gold, used on pale grounds,
+       so a deeper --color-secondary-dk goes with the text. */
     --color-bg:          #f7fbff;   /* 页面背景（极浅府蓝）              Page background */
     --color-surface:     #ffffff;   /* 卡片 / 表单白底面                Card and form surface */
-    --color-primary:     #2a7fd4;   /* 主色（清晴天蓝）链接、按钮、标题  Primary */
-    --color-primary-dk:  #1c62a8;   /* 主色 hover 状态                      Primary on hover */
+    --color-primary:     #1b5faa;   /* 主色（清晴天蓝）链接、按钮、标题  Primary */
+    --color-primary-dk:  #14487f;   /* 主色 hover 状态                      Primary on hover */
     --color-secondary:   #f5a623;   /* 次色（奶黄橙）价格等强调        Secondary accent */
+    --color-secondary-dk:#8a5a05;   /* 奶黄在浅底上做文字时用这一支      Cream gold for text on pale grounds */
     --color-text:        #2f3d4c;   /* 正文（深灰蓝）                    Body text */
-    --color-text-muted:  #7b8b9c;   /* 辅助文字（浅灰蓝）              Muted text */
+    --color-text-muted:  #55677c;   /* 辅助文字（灰蓝）              Muted text */
     --color-border:      #dceaf7;   /* 边框（浅天蓝）                        Borders */
     --color-tint:        #eaf4fd;   /* 浅底色（表头、侧栏、注释框）     Light tint fill */
+
+    /* ---- 夜色上面用的浅色  |  LIGHT COLOURS FOR THE NIGHT SKY ---- */
+    /* 底下这几个是放在夜空或者深色面板上的字，
+       必须反过来用浅色，不然深色字和夜空撞在一起看不见。
+
+       These go on the night sky or on a dark panel, so they have to be
+       light. Dark text on the night sky cannot be read. */
+    --color-on-dark:     #c9ddf2;   /* 深色底上的正文              Body text on dark */
+    --color-on-dark-mut: #9fb8d4;   /* 深色底上的次要文字          Muted text on dark */
 
     /* ---- 尺寸  |  SIZES ---- */
     --size-content:      1180px;   /* 内容区最大宽度                    Content column max width */
@@ -52,8 +84,8 @@
     --radius-sm:         4px;       /* 小圆角（按钮）                        Small radius (buttons) */
 
     /* ---- 影子（只用单层，不用光晕）  |  SHADOW (single layer, never a glow) ---- */
-    --shadow-card:       0 2px 8px rgba(42, 127, 212, 0.10);   /* 卡片阴影                    Card shadow */
-    --shadow-card-hover: 0 6px 16px rgba(42, 127, 212, 0.20);  /* 卡片悬停阴影              Card shadow on hover */
+    --shadow-card:       0 2px 8px rgba(27, 95, 170, 0.10);   /* 卡片阴影                    Card shadow */
+    --shadow-card-hover: 0 6px 16px rgba(27, 95, 170, 0.20);  /* 卡片悬停阴影              Card shadow on hover */
 }
 
 
@@ -546,8 +578,8 @@ hr {
 
 /* 欢迎区里的内容底艶放白色底，上面展示文字 */
 /* The hero heading and the paragraph share one panel style */
-.section-banner h2,
-.section-banner p {
+.section-banner .hero-text-col h2,
+.section-banner .hero-text-col p {
     /* 文字块用实心白色底板，与背景形成强对比  */
     /* A solid white panel. The background picture keeps its vivid colours */
     /* and the text keeps full contrast - the two never fight each other. */
@@ -570,7 +602,17 @@ hr {
 
 /* 欢迎区的介绍段落：黑体加粗  */
 /* The introductory paragraph: Heiti (a heavier Chinese sans-serif) and bold */
-.section-banner p {
+/* 这里也收窄到文字栏。
+   原来写的是 .section-banner p，把 3D 展示台下面那句说明文字
+   也圈进去了。那句话的底色是深色的（来自 background.css），
+   文字却用这里这条深色规则，两边撞在一起，
+   对比度只有 1.08:1，几乎看不见。
+
+   This is narrowed to the text column as well. It used to say
+   .section-banner p, which caught the caption under the 3D stand too.
+   That caption has a dark background of its own but was taking its dark
+   text from here, and the two met: 1.08:1, almost invisible. */
+.section-banner .hero-text-col p {
     /* 黑体，比正文的默认字体更粗笨  */
     /* SimHei is the Windows Chinese "Heiti" typeface - heavier than the body font */
     font-family: "SimHei", "黑体", "Heiti SC", "Microsoft YaHei", sans-serif;
@@ -591,7 +633,9 @@ hr {
 }
 
 /* 欢迎区的大标题略大  |  Slightly larger heading in the hero */
-.section-banner h2 {
+/* 同样收窄到文字栏，不要影响别处的标题  */
+/* Narrowed to the text column as well, so no other heading is caught */
+.section-banner .hero-text-col h2 {
     /* 标题改用深蓝色，对白底板对比最清楚  */
     /* The heading uses a deep blue, which reads most clearly on the white panel */
     color: #14487f;
@@ -740,8 +784,15 @@ hr {
 }
 
 /* 价格使用次色加粗  |  The price uses the secondary colour, bold */
+/* 价格这一支要深一点。
+   原来的 #e08a00 在白底上只有 2.69:1，看不清；
+   换成深奶黄 #8a5a05 是 5.92:1，还是那个奶黄的意思。
+
+   This branch of the cream gold has to be deeper.
+   The old #e08a00 was only 2.69:1 on white and could not be read;
+   the deeper cream gold #8a5a05 gives 5.92:1 and keeps the same meaning. */
 .gallery-book-price {
-    color: #e08a00;
+    color: var(--color-secondary-dk);
     font-size: 16px;
     margin-bottom: 16px;
 }
@@ -862,8 +913,10 @@ hr {
 }
 
 /* 价格使用次色加粗  |  The price uses the secondary colour, bold */
+/* 同样换成深一点的奶黄，白底上才看得清  */
+/* The same deeper cream gold, so it reads on white */
 .book-grid-price {
-    color: #e08a00;
+    color: var(--color-secondary-dk);
     font-size: 15px;
     margin-bottom: 14px;
 }
@@ -1145,7 +1198,13 @@ hr {
     font-size: 13px;
     font-weight: bold;
     letter-spacing: 1px;
-    color: var(--color-secondary);
+    /* 序号也是文字，要放在白底卡片上，所以用深奶黄。
+       原来的奶黄 #f5a623 在白底上只有 2.03:1，几乎看不见。
+    */
+    /* The number is text as well, and it sits on a white card, so it uses
+       the deeper cream gold. The old cream gold #f5a623 was only 2.03:1
+       on white and could hardly be seen. */
+    color: var(--color-secondary-dk);
 }
 
 .rule-title {
@@ -1498,7 +1557,14 @@ hr {
 
 /* 必填项的星号  |  The asterisk marking a required field */
 .required {
-    color: var(--color-secondary);
+    /* 星号也是文字，要放在浅灰的标签底上。
+       原来的奶黄 #f5a623 在浅灰底上只有 1.66:1，看不见；
+       换成深奶黄 #8a5a05 是 4.85:1。
+    */
+    /* The asterisk is text as well, and it sits on a pale grey label.
+       The old cream gold #f5a623 was only 1.66:1 there and could not be
+       seen; the deeper cream gold #8a5a05 gives 4.85:1. */
+    color: var(--color-secondary-dk);
 }
 
 /* 输入框、下拉框、多行文本域的统一样式  |  One shared style for all the form controls */
@@ -1805,8 +1871,10 @@ hr {
     h2 { font-size: 19px; }
 
     /* 欢迎区的文字占满整个宽度  */
-    .section-banner h2,
-    .section-banner p {
+    /* 同样收窄到文字栏，理由和上面一样  */
+    /* Narrowed to the text column as well, for the same reason */
+    .section-banner .hero-text-col h2,
+    .section-banner .hero-text-col p {
     /* 文字块用实心白色底板，与背景形成强对比  */
     /* A solid white panel. The background picture keeps its vivid colours */
     /* and the text keeps full contrast - the two never fight each other. */
@@ -2326,7 +2394,9 @@ h3 .en-text {
 .book-detail-price {
     margin: 0 0 18px;
     font-size: 30px;
-    color: #e08a00;
+    /* 同样换成深奶黄，白底上才看得清  */
+    /* The same deeper cream gold, so it reads on white */
+    color: var(--color-secondary-dk);
     font-weight: bold;
 }
 
@@ -2422,6 +2492,22 @@ h3 .en-text {
 .book-detail-missing .en-text {
     color: var(--color-text-muted);
     font-size: 17px;
+}
+
+/* 按钮里面的英文不要跟着变灰。
+   上面那条规则把 .book-detail-missing 里的每一个 .en-text 都变成了灰蓝色，
+   连按钮里面那个也算上了。
+   按钮底色是蓝的，灰蓝字压在上面只有 1.11:1，几乎看不见。
+   所以这里把按钮里的英文排除掉，让它跟中文一样是白字。
+
+   The English inside a button must not go grey along with the rest.
+   The rule above turned every .en-text inside .book-detail-missing into
+   that grey blue, including the one sitting on the button. The button has
+   a blue fill and grey blue on it was 1.11:1, which was nearly invisible.
+   So the button's English is excluded and stays white like the Chinese. */
+.book-detail-missing .btn-primary .en-text,
+.book-detail-missing .btn-secondary .en-text {
+    color: inherit;
 }
 
 .book-detail-loading {
@@ -2900,7 +2986,18 @@ h3 .en-text {
 }
 
 /* 标题：白色，去掉原来的白底板和蓝线 */
-.hero-text-col h2 {
+/* 这里要写全 .section-banner .hero-text-col h2，
+   因为上面那条旧规则是 .section-banner .hero-text-col h2，
+   两条选择器一样时，后写的那条才算数。
+   上面那条给的是白底板和深蓝字，
+   这一条要把它换成透明底和白字。
+
+   The full selector is needed here. The older rule above is
+   .section-banner .hero-text-col h2 as well, and when two rules have the
+   same selector the later one wins. That older rule gives a white panel
+   and a deep blue heading; this one turns it into a transparent panel
+   with a white heading. */
+.section-banner .hero-text-col h2 {
     background-color: transparent;
     border-left: none;
     border-radius: 0;
@@ -2924,7 +3021,9 @@ h3 .en-text {
 }
 
 /* 介绍段落：去掉白底板，改为半透明玻璃块 */
-.hero-text-col p {
+/* 同样写全选择器，理由和上面那条一样  */
+/* The same full selector, for the same reason */
+.section-banner .hero-text-col p {
     background-color: rgba(255, 255, 255, 0.07);
     border-left: 3px solid rgba(245, 166, 35, 0.85);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -3869,13 +3968,22 @@ h3 .en-text {
     /* 英文也跟着放大，中英文一样重
        The English grows as well, so the two weigh the same. */
     font-size: 20px;
-    color: var(--color-secondary);
+    /* 这行字在浅色面板上，所以奶黄要用深的那一支。
+       原来的 #f5a623 在白底上只有 1.98:1，看不清；
+       深奶黄 #8a5a05 是 5.92:1。
+    */
+    /* This line sits on a pale panel, so the cream gold has to be the
+       deeper branch. The old #f5a623 was only 1.98:1 on white and could
+       not be read; the deeper cream gold #8a5a05 gives 5.92:1. */
+    color: var(--color-secondary-dk);
     margin-left: 8px;
 }
 
 .cat-shelf-title .en-text::before {
     content: "· ";
-    color: var(--color-secondary);
+    /* 分隔点跟着上面的字一起换颜色  */
+    /* The separator dot changes colour along with the words above it */
+    color: var(--color-secondary-dk);
 }
 
 /* ---- 书架下方那行字 ---- */
