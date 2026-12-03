@@ -1517,14 +1517,6 @@ function initCatalogueShelf() {
         return;
     }
 
-    var books = Array.prototype.slice.call(
-        shelf.querySelectorAll(".cat-shelf-book")
-    );
-
-    if (!books.length) {
-        return;
-    }
-
     /* 十三本书的数据：书名、英文名、封面图。 */
     /* The thirteen books: the Chinese title, the English title and the cover. */
     var ALL = [
@@ -1543,20 +1535,34 @@ function initCatalogueShelf() {
         { cn: "普通物理", en: "General Physics", img: "images/普通物理.jpg" }
     ];
 
-    /* 打乱 thirteen 本书，取前几本。 */
-    /* Shuffle the thirteen books and take the first few. */
-    function shuffle(list) {
-        var copy = list.slice();
+    /* 架子上要摆多少本书，取决于一共收录了多少本。
+       传送带要够长才看得出在循环，所以这里把十三本都摆上。
+       How many books go on the shelf depends on how many are held. The
+       belt has to be long for the loop to be plain to see, so all thirteen
+       are put up. */
+    var books = Array.prototype.slice.call(
+        shelf.querySelectorAll(".cat-shelf-book")
+    );
 
-        for (var i = copy.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var temp = copy[i];
+    /* 页面里放的空位不够，就补到刚好够用。
+       If the page does not have enough empty slots, more are added until
+       there are exactly enough. */
+    while (books.length < ALL.length) {
+        var slot = document.createElement("div");
+        slot.className = "cat-shelf-book";
+        slot.setAttribute("aria-hidden", "true");
 
-            copy[i] = copy[j];
-            copy[j] = temp;
+        /* 新加的空位要放在木板前面，不能挡住木板
+           The new slot goes in front of the board, not over it. */
+        var board = shelf.querySelector(".cat-shelf-board");
+
+        if (board) {
+            shelf.insertBefore(slot, board);
+        } else {
+            shelf.appendChild(slot);
         }
 
-        return copy;
+        books.push(slot);
     }
 
     /* 书架上书的统一规格。
@@ -1631,11 +1637,20 @@ function initCatalogueShelf() {
        On a narrow screen the books have to shrink together, otherwise the
        one on the right falls out of the picture. */
     function fitScale() {
+        /* 架子上一次只摆一个分类的书，最多五本。
+           所以按五本来算宽度，而不是按架子上的总本数，
+           不然传送带上的十三本会把书缩得很小。
+           Only one category stands on the shelf at a time, and the largest
+           of them has five books. So the width is worked out from five
+           books and not from the total on the shelf, otherwise the
+           thirteen books on the belt would make everything tiny. */
+        var perCategory = 5;
+
         /* 每一本都是同一个尺寸，所以并排的宽度直接算出来。
            Every book is the same size now, so the width of the row is
            worked out straight away. */
         var bookWidth = BOOK_HEIGHT * BOOK_RATIO;
-        var fullWidth = bookWidth * books.length + BOOK_GAP * (books.length - 1);
+        var fullWidth = bookWidth * perCategory + BOOK_GAP * (perCategory - 1);
 
         /* 架子有多宽。 */
         /* How wide the shelf is. */
@@ -1648,10 +1663,37 @@ function initCatalogueShelf() {
         return room / fullWidth;
     }
 
+    /* 每本书属于哪一类，从页面上已有的分组里读出来，
+       不用另外写一份对照表。
+       Which category each book belongs to is read from the groups that are
+       already on the page, so there is no second list to keep in step. */
+    var CATEGORY_OF = {};
+
+    (function readCategories() {
+        var groups = document.querySelectorAll(".section-book-group");
+
+        for (var g = 0; g < groups.length; g++) {
+            var category = groups[g].getAttribute("data-category");
+            var links = groups[g].querySelectorAll(".book-card-link");
+
+            for (var l = 0; l < links.length; l++) {
+                var match = (links[l].getAttribute("href") || "").match(/book=([^&]+)/);
+
+                if (match) {
+                    CATEGORY_OF[decodeURIComponent(match[1])] = category;
+                }
+            }
+        }
+    })();
+
     /* 摆书：随机挑几本，把封面放上去。 */
     /* Set the shelf up: pick a few books at random and put their covers on it. */
     function setUp() {
-        var chosen = shuffle(ALL).slice(0, books.length);
+        /* 传送带上放全部十三本，一本都不少，
+           这样带子够长，转起来才看得出是在循环。
+           The belt carries all thirteen books, not a few, so that it is
+           long enough for the loop to be plain to see. */
+        var chosen = ALL.slice();
 
         books.forEach(function (el, index) {
             var book = chosen[index];
@@ -1659,6 +1701,7 @@ function initCatalogueShelf() {
             el.innerHTML = "<img src=\"" + book.img + "?v=13\" alt=\"\">";
 
             el.setAttribute("data-book", book.cn);
+            el.setAttribute("data-category", CATEGORY_OF[book.cn] || "literature");
             el.setAttribute("title", book.cn + " " + book.en);
             el.setAttribute("aria-label", book.cn + " " + book.en);
 
@@ -1753,6 +1796,17 @@ function initCatalogueShelf() {
 
     setUp();
     watchMouse();
+
+    /* 把架子和筛选按钮的联动交给动效层去管：
+       选「全部」就换成传送带，选某一类就换成浮动。
+       The link between the shelf and the filter buttons is left to the
+       motion layer: picking "All" switches to the conveyor belt, and
+       picking a single category switches to the float. */
+    window.SHISHUXIANG_SHELF = {
+        shelf: shelf,
+        books: books,
+        categoryOf: CATEGORY_OF
+    };
 }
 
 

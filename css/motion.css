@@ -618,6 +618,129 @@
     text-decoration: none;
 }
 
+/* ==========================================================================
+   书架的两种形态
+   THE TWO SHAPES OF THE SHELF
+   --------------------------------------------------------------------------
+   默认「全部」的时候，书排成一条传送带，从右往左匀速滑过去，
+   滑出左边再从右边回来，永远转个不停。
+   点某一个分类以后，就换成上下浮动的效果。
+
+   By default, with every category shown, the books stand in a conveyor
+   belt that slides steadily from right to left. Once it has gone off the
+   left it comes back on the right, so it never stops turning.
+   After a single category is picked, the floating takes over instead.
+   ========================================================================== */
+
+/* ---- 传送带 ----  |  The conveyor belt ---- */
+.cat-shelf.mx-conveyor {
+    /* 传送带要能横向滚动，所以不能挡住下面的字
+       The belt scrolls sideways, so it must not block the words below. */
+    overflow: hidden;
+}
+
+/* 带子贴着木板上沿，跟原来的书站在同一个高度。
+   原来书是绝对定位、贴着底部的，所以改成流式布局以后
+   要用底边把它拉回木板上，不然书就飘到上面去了。
+   The belt sits on the top edge of the board, at the same height the
+   books used to be at. The books used to be placed absolutely against
+   the bottom, so once the belt is in normal flow it has to be pulled
+   back down onto the board, or the books would float up above it. */
+.cat-shelf.mx-conveyor .cat-shelf-belt {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 40px;
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    width: max-content;
+    animation: mxConveyor 42s linear infinite;
+    /* 悬停时暂停一下，方便点中某一本
+       It pauses on hover so that a book can be picked. */
+    will-change: transform;
+}
+
+/* 每一排书自己也是一个横排
+   Each row of books is a row in its own right. */
+.cat-shelf.mx-conveyor .cat-shelf-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex: 0 0 auto;
+}
+
+.cat-shelf.mx-conveyor:hover .cat-shelf-belt {
+    animation-play-state: paused;
+}
+
+/* 传送带里每一本书不再绝对定位，改成普通的一格
+   Inside the belt a book is no longer placed absolutely; it is simply
+   one cell in a row. */
+.cat-shelf.mx-conveyor .cat-shelf-link {
+    position: relative;
+    bottom: auto;
+    flex: 0 0 auto;
+    /* 每格书有自己的宽和高，不能被 flex 拉扁
+       Each cell keeps its own width and height and must not be squashed
+       by the row. */
+    align-self: flex-end;
+}
+
+.cat-shelf.mx-conveyor .cat-shelf-book {
+    animation: none;
+    /* 在横排里，书要靠下对齐，底边都在一条线上
+       In the row the books sit along the bottom, all on one line. */
+    align-self: flex-end;
+}
+
+/* 带子往左走，走完一整排的长度再从头开始
+   The belt travels to the left and starts again once it has covered the
+   length of one whole row. */
+@keyframes mxConveyor {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* 传送带的两端做渐隐，书滑进去滑出来才自然。
+   遮罩只盖住书本的高度，下面那行提示不被蒙住。
+   The two ends fade, so a book slides in and out of sight naturally. The
+   fade only covers the height of the books, so the line of text below is
+   not dimmed.
+   The belt sits 40 pixels above the bottom of the shelf, which is where
+   the board is. */
+.cat-shelf.mx-conveyor::before,
+.cat-shelf.mx-conveyor::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    height: 210px;
+    width: 90px;
+    z-index: 30;
+    pointer-events: none;
+}
+
+.cat-shelf.mx-conveyor::before {
+    left: 0;
+    background: linear-gradient(to right, var(--color-bg, #f7fafd), rgba(247, 250, 253, 0));
+}
+
+.cat-shelf.mx-conveyor::after {
+    right: 0;
+    background: linear-gradient(to left, var(--color-bg, #f7fafd), rgba(247, 250, 253, 0));
+}
+
+/* 下面那行提示要在渐隐的上面，不然会被蒙住看不见
+   The line of text below has to sit above the fade, or it would be
+   covered up and could not be read. */
+.cat-shelf.mx-conveyor .cat-shelf-note {
+    z-index: 40;
+}
+
 .cat-shelf-book {
     /* 相对链接定位，填满整个链接
        Placed against the link, filling all of it. */
@@ -626,6 +749,11 @@
     left: auto;
     width: 100%;
     height: 100%;
+    /* 默认是浮动的形态。点了某一个分类以后，架子上只留那一类的书，
+       它们继续上下浮动。
+       The floating is the default shape. Once a single category is picked,
+       only the books of that category are left on the shelf and they keep
+       floating. */
     animation: mxShelfFloat 4.2s ease-in-out infinite;
     transform:
         translate3d(var(--push), var(--lift), 0)
@@ -649,6 +777,14 @@
        The growth has to keep up with the hand; 160 milliseconds is
        almost instant. */
     transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 传送带上的书不浮动，所以要把它自己的浮动取消，
+   只留倾斜和鼠标推的效果。
+   The books on the belt do not float, so their own float is cancelled
+   and only the lean and the push from the mouse are left. */
+.cat-shelf.mx-conveyor .cat-shelf-book {
+    animation: none;
 }
 
 /* 浮动的起伏有 14 像素，一眼就能看出来书在轻轻浮动

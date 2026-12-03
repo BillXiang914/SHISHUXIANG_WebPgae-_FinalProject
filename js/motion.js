@@ -458,8 +458,23 @@ function initMotionShelf() {
         var nearest = null;
         var nearestDistance = Infinity;
 
-        for (var i = 0; i < floats.length; i++) {
-            var bookRect = floats[i].getBoundingClientRect();
+        /* 每次都重新找一遍架子上现在有的书。
+           传送带上和架子上摆着的书都会算进来，
+           不管现在是哪一种形态，靠近的那一本都会亮。
+           The books that are on the shelf are looked up afresh every time.
+           The ones on the belt and the ones standing on the shelf are both
+           counted, so whichever shape is showing, the book close by lights
+           up. */
+        var present = shelf.querySelectorAll(".cat-shelf-book");
+
+        for (var i = 0; i < present.length; i++) {
+            /* 藏起来的书不算
+               A book that is hidden does not count. */
+            if (!present[i].getClientRects().length) {
+                continue;
+            }
+
+            var bookRect = present[i].getBoundingClientRect();
             var bx = bookRect.left - rect.left + bookRect.width / 2;
             var by = bookRect.top - rect.top + bookRect.height / 2;
             var dx = x - bx;
@@ -468,7 +483,7 @@ function initMotionShelf() {
 
             if (distance < nearestDistance) {
                 nearestDistance = distance;
-                nearest = floats[i];
+                nearest = present[i];
             }
         }
 
@@ -482,6 +497,276 @@ function initMotionShelf() {
 }
 
 /* ==========================================================================
+   第 6 部分：书架的两种形态
+   PART 6: THE TWO SHAPES OF THE SHELF
+   --------------------------------------------------------------------------
+   默认选「全部」的时候，书排成一条传送带，从右往左匀速滑过去，
+   滑出左边再从右边回来，永远转个不停。
+   点某一个分类以后，架子上只留那一类的书，改回上下浮动。
+
+   With "All" picked, the books stand in a conveyor belt that slides
+   steadily from right to left. Once it has gone off the left it comes
+   back on the right, so it never stops turning.
+   After a single category is picked, only the books of that category are
+   left on the shelf and the float takes over again.
+   ========================================================================== */
+
+/* 只按分类排书，不做传送带。
+   系统要求减少动效的时候用这个：书不转，但架子还是要按分类分开，
+   不然十三本书一起站在架子上会掉出画面。
+   Sort the books by category without a belt. This is used when the
+   system asks for less motion: the books do not travel, but the shelf
+   still has to be split by category, or all thirteen would stand on it
+   at once and run off the side. */
+function sortOnly(buttons, links) {
+    var shelf = document.getElementById("cat-shelf");
+
+    if (!shelf) {
+        return;
+    }
+
+    var categoryOf = (window.SHISHUXIANG_SHELF && window.SHISHUXIANG_SHELF.categoryOf) || {};
+
+    function categoryOfLink(el) {
+        var book = el.querySelector(".cat-shelf-book");
+        var name = book ? book.getAttribute("data-book") : "";
+
+        return categoryOf[name] || "literature";
+    }
+
+    /* 把留下的书重新摆一遍，居中放好
+       Lay the books that are left out again, centred. */
+    function reFlow(shown) {
+        if (!shown.length) {
+            return;
+        }
+
+        var width = parseFloat(shown[0].style.width) || 0;
+
+        if (!width) {
+            return;
+        }
+
+        var gap = 14;
+        var total = width * shown.length + gap * (shown.length - 1);
+        var span = Math.max(240, shelf.clientWidth - 24);
+        var cursor = Math.max(4, (span - total) / 2 + 4);
+
+        for (var i = 0; i < shown.length; i++) {
+            shown[i].style.left = cursor.toFixed(1) + "px";
+            cursor += width + gap;
+        }
+    }
+
+    function apply(category) {
+        var shown = [];
+
+        for (var j = 0; j < links.length; j++) {
+            var el = links[j];
+
+            if (category === "all" || categoryOfLink(el) === category) {
+                el.style.display = "";
+                shown.push(el);
+            } else {
+                el.style.display = "none";
+            }
+        }
+
+        reFlow(shown);
+    }
+
+    for (var b = 0; b < buttons.length; b++) {
+        buttons[b].addEventListener("click", function (event) {
+            var category = event.currentTarget.getAttribute("data-filter");
+
+            window.setTimeout(function () {
+                apply(category);
+            }, 0);
+        });
+    }
+
+    apply("all");
+}
+
+function initMotionConveyor() {
+    var shelf = document.getElementById("cat-shelf");
+
+    if (!shelf) {
+        return;
+    }
+
+    var buttons = shelf.parentNode.querySelectorAll(".filter-btn");
+
+    if (buttons.length === 0) {
+        return;
+    }
+
+    var links = shelf.querySelectorAll(".cat-shelf-link");
+
+    if (links.length === 0) {
+        return;
+    }
+
+    /* 系统要求减少动效，就不做传送带，架子保持原样。
+       But the books still have to be sorted by category, or all thirteen
+       would stand on the shelf at once and run off the side.
+       If the system asks for less motion there is no belt, but the books
+       still have to be sorted by category, or all thirteen would stand on
+       the shelf at once and run off the side. */
+    if (MOTION_REDUCED) {
+        sortOnly(buttons, links);
+        return;
+    }
+
+    /* 记住每本书属于哪一类，是 main.js 从页面上的分组读出来的。
+       Which category each book belongs to was read by main.js from the
+       groups already on the page. */
+    var categoryOf = (window.SHISHUXIANG_SHELF && window.SHISHUXIANG_SHELF.categoryOf) || {};
+
+    function categoryOfLink(el) {
+        var book = el.querySelector(".cat-shelf-book");
+        var name = book ? book.getAttribute("data-book") : "";
+
+        return categoryOf[name] || "literature";
+    }
+
+    /* ---- 1. 把书排成带子  |  Lining the books up as a belt ---- */
+    /* 带子由两条一模一样的书排组成。
+       两条排在一起，动画走到一半的时候把带子挪回原位，
+       因为两条排一模一样，所以看不出接缝，无限循环。
+       The belt is made of two identical rows of books. When the animation
+       is halfway, the belt is moved back to where it started. Because the
+       two rows are identical, the join cannot be seen, so it loops for
+       ever. */
+    var belt = document.createElement("div");
+    belt.className = "cat-shelf-belt";
+
+    var rows = [];
+
+    for (var row = 0; row < 2; row++) {
+        var rowEl = document.createElement("div");
+        rowEl.className = "cat-shelf-row";
+
+        for (var r = 0; r < links.length; r++) {
+            var copy = links[r].cloneNode(true);
+
+            /* 克隆出来的书标一下，别跟架子上原本那些混在一起
+               The copies are marked, so they are not mixed up with the
+               books that were already on the shelf. */
+            copy.setAttribute("data-belt-copy", "true");
+            rowEl.appendChild(copy);
+        }
+
+        rows.push(rowEl);
+        belt.appendChild(rowEl);
+    }
+
+    shelf.appendChild(belt);
+
+    /* 原本那些书先收起来，带子上的书才是架子上看到的
+       The original books are put away for now; the ones on the belt are
+       what the shelf shows. */
+    for (var o = 0; o < links.length; o++) {
+        links[o].style.display = "none";
+    }
+
+    shelf.classList.add("mx-conveyor");
+
+    /* ---- 2. 切换形态  |  Switching between the shapes ---- */
+    function applyShape(category) {
+        /* 全部：传送带，所有书都出来
+           All: the conveyor belt, and every book comes out. */
+        if (category === "all") {
+            shelf.classList.add("mx-conveyor");
+            shelf.classList.remove("mx-floating");
+
+            /* 原本那些书收起来，架子上只留带子上的
+               The original books are put away, and only the ones on the
+               belt are left on the shelf. */
+            for (var k = 0; k < links.length; k++) {
+                links[k].style.display = "none";
+            }
+
+            var beltLinks = belt.querySelectorAll(".cat-shelf-link");
+
+            for (var i = 0; i < beltLinks.length; i++) {
+                beltLinks[i].style.display = "";
+            }
+
+            return;
+        }
+
+        /* 某一个分类：回到浮动的架子，只留这一类
+           One category: back to the floating shelf, with only that group
+           left on it. */
+        shelf.classList.remove("mx-conveyor");
+        shelf.classList.add("mx-floating");
+
+        /* 把原本那些书放回架子上，再按分类藏掉不要的
+           The original books go back onto the shelf, and the ones that do
+           not belong are hidden. */
+        var shown = [];
+
+        for (var j = 0; j < links.length; j++) {
+            var el = links[j];
+
+            if (categoryOfLink(el) === category) {
+                el.style.display = "";
+                shown.push(el);
+            } else {
+                el.style.display = "none";
+            }
+        }
+
+        /* 留下的书重新排一次，让它们在架子上居中
+           The books that are left are laid out again, so they sit in the
+           middle of the shelf. */
+        reFlow(shown);
+    }
+
+    /* 把浮动的书重新摆一遍，居中放好
+       Lay the floating books out again, centred. */
+    function reFlow(shown) {
+        if (!shown.length) {
+            return;
+        }
+
+        var width = parseFloat(shown[0].style.width) || 0;
+
+        if (!width) {
+            return;
+        }
+
+        var gap = 14;
+        var total = width * shown.length + gap * (shown.length - 1);
+        var span = Math.max(240, shelf.clientWidth - 24);
+        var cursor = Math.max(4, (span - total) / 2 + 4);
+
+        for (var i = 0; i < shown.length; i++) {
+            shown[i].style.left = cursor.toFixed(1) + "px";
+            cursor += width + gap;
+        }
+    }
+
+    /* ---- 3. 跟着筛选按钮走  |  Following the filter buttons ---- */
+    for (var b = 0; b < buttons.length; b++) {
+        buttons[b].addEventListener("click", function (event) {
+            var category = event.currentTarget.getAttribute("data-filter");
+
+            /* 等原来的筛选逻辑跑完再改形态
+               Let the original filter run first, then change the shape. */
+            window.setTimeout(function () {
+                applyShape(category);
+            }, 0);
+        });
+    }
+
+    /* 页面一开始就是「全部」，所以架子上是传送带
+       The page starts on "All", so the shelf starts as a belt. */
+    applyShape("all");
+}
+
+/* ==========================================================================
    第 6 部分：启动
    PART 6: STARTING UP
    ========================================================================== */
@@ -491,6 +776,7 @@ function startMotion() {
     initMotionFilter();
     initMotionDetail();
     initMotionShelf();
+    initMotionConveyor();
 }
 
 if (document.readyState === "loading") {
