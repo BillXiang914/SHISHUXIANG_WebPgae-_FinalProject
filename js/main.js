@@ -647,10 +647,10 @@ var BOOK_DATA = {
         tags: ["社会学 Social studies", "国家研究 National studies"]
     },
     "消费社会": {
-        title: "消费社会", en: "The Consumer Society", writer: "让·波伏娃 Simone de Beauvoir",
+        title: "消费社会", en: "The Consumer Society", writer: "让·鲍德里亚 Jean Baudrillard",
         category: "社科类 Social Science", price: 20,
         condition: "八成新，内页干净 Like new, the pages are clean",
-        intro: "让·波伏娃选集里的文章，讨论中国现代社会中消费的意义与种类。A collection of essays by Simone de Beauvoir about what consumption means in modern Chinese society, and what kind of society it can create.",
+        intro: "让·鲍德里亚对消费社会的研究，讨论消费在现代社会中的意义与种类。Jean Baudrillard studies what consumption means in modern society, and what kind of society it can create.",
         tags: ["社会科学 Social science", "文集 An essay collection"]
     },
     "国家与社会": {
