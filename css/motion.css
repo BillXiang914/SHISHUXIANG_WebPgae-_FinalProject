@@ -639,6 +639,56 @@
     overflow: hidden;
 }
 
+/* ---- 围着书架的那块边框自己浮起来 ---- */
+/* The frame around the shelf floats by itself */
+/* 边框本身要浮在空气里。
+   它慢慢地升上去，又慢慢降下来，
+   一升一降之间还有一点点左右晃，
+   所以一眼就能看出它是在动的，不是一张贴在纸上的图。
+   里面那些粒子也跟着一起动，
+   整块面板就活了。
+   The frame itself hangs in the air. It rises slowly and comes down
+   slowly again, and there is a little sway to the side in between, so
+   it is plain to see that it is moving and not a picture stuck on a
+   page. The particles inside move with it, and the whole panel comes
+   alive. */
+.cat-shelf-frame {
+    animation: mxFrameFloat 7s ease-in-out infinite;
+    /* 浮动是靠位移做的，
+       所以要给它自己的层，免得压在上面的内容被盖住。
+       The floating is done by moving it, so it is given its own layer,
+       or what sits on top of it would be covered. */
+    will-change: transform;
+}
+
+/* 边框一上一下，抬起来十二像素，
+   同时左右各摆一点点，歪一点点。
+   The frame goes up and down, lifted twelve pixels, and sways a little
+   to either side and leans a little as it does. */
+@keyframes mxFrameFloat {
+    0%,
+    100% {
+        transform:
+            translate3d(0, 0, 0)
+            rotate(0deg);
+    }
+    25% {
+        transform:
+            translate3d(4px, -12px, 0)
+            rotate(0.22deg);
+    }
+    50% {
+        transform:
+            translate3d(0, -6px, 0)
+            rotate(-0.18deg);
+    }
+    75% {
+        transform:
+            translate3d(-4px, -12px, 0)
+            rotate(0.2deg);
+    }
+}
+
 /* 带子贴着木板上沿，跟原来的书站在同一个高度。
    原来书是绝对定位、贴着底部的，所以改成流式布局以后
    要用底边把它拉回木板上，不然书就飘到上面去了。
@@ -982,15 +1032,15 @@
        The cover rounds its own corners, so the grown cover has no
        square edges showing. */
     border-radius: 3px 5px 5px 3px;
-    /* 每一本书的盒子都是一样的尺寸。封面图有方的也有长的，
-       这里用 contain 让整张封面完整地显示出来，不裁掉书名，
-       露出来的空隙用封面自身的底色填上，看起来就是一本完整的书。
-       Every book box is the same size now. Some covers are square and
-       some are tall, so contain is used to show the whole cover without
-       cutting off the title. The gap left over is filled with the
-       cover's own colour, so it still reads as one whole book. */
-    object-fit: contain;
-    object-position: center top;
+    /* 每一本书的盒子都是照它自己的封面比例做的，
+       所以这里用 cover 把封面铺满整个盒子，
+       一点也不会裁掉书名，
+       也不会在下面留一条空白的边。
+       Every book box is made to the shape of its own cover, so cover is
+       used here to fill the whole box. Nothing of the title is cut off,
+       and no empty bar is left along the bottom. */
+    object-fit: cover;
+    object-position: center center;
     /* 底色比封面本身的浅色略深一点，
        白封面的书才不会在浅色背景上找不到边。
        The backing is a shade deeper than the pale colour of the covers,

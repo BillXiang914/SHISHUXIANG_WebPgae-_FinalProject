@@ -1605,16 +1605,42 @@ function initCatalogueShelf() {
     /* 每本书在架子上的位置：大小、倾斜、层级。 */
     /* Where each book sits on the shelf: its size, its lean and its layer. */
     function place(el, index, total, scale) {
-        /* 以前这里按每张封面自己的比例算宽度：方形的封面很宽，
-           竖长的封面很窄，一排书看起来高高低低，很不整齐。
-           现在所有书都用同一个尺寸，宽高都一致，
-           封面由 CSS 用 cover 裁切，既整齐又不会变形。
-           The width used to follow each cover's own shape, so a square
-           cover was wide and a tall one narrow, and the row looked ragged.
-           Now every book has the same size and the cover is cropped with
-           cover, so the row is neat and nothing is distorted. */
+        /* 每本书的盒子按它自己封面的比例来定，
+           所以封面能完整地填满盒子，一点也不裁。
+           比例相近的书看起来还是差不多大，
+           只是方形的封面比竖长的封面宽一点，
+           像真的书架上那样，厚薄不一样。
+           The box of a book follows the shape of its own cover, so the
+           cover fills the box completely and nothing is cut off. Books
+           with a similar shape still look about the same size, only a
+           square cover is a little wider than a tall one, the way real
+           books of different thickness stand side by side. */
         var height = BOOK_HEIGHT * scale;
-        var width = height * BOOK_RATIO;
+
+        /* 找出这本书自己的封面比例。
+           Find the shape of this book's own cover. */
+        var img = el.querySelector("img");
+        var ratio = BOOK_RATIO;
+
+        if (img && img.naturalWidth && img.naturalHeight) {
+            ratio = img.naturalWidth / img.naturalHeight;
+        }
+
+        /* 比例不能差太多，不然一排书看起来参差不齐。
+           所以最窄的书也有这个宽度，
+           最宽的书也不超过这个宽度，
+           都在这个范围里按自己的比例来。
+           方形的封面是最宽的，
+           所以给它留到一点二五，
+           这样方形的书也能整个露出来。
+           The shapes must not differ too much or the row looks ragged. So
+           the narrowest book is still this wide and the widest is no
+           wider than this, and inside that range each one keeps its own
+           shape. A square cover is the widest of them, so it is given
+           room up to a quarter more, and a square book is whole as well. */
+        ratio = Math.max(BOOK_RATIO * 0.78, Math.min(BOOK_RATIO * 1.25, ratio));
+
+        var width = height * ratio;
 
         el.style.width = width.toFixed(1) + "px";
         el.style.height = height.toFixed(1) + "px";
@@ -1626,15 +1652,21 @@ function initCatalogueShelf() {
         el.style.setProperty("--tilt", lean.toFixed(2) + "deg");
     }
 
-    /* 把这一排书摆开：所有书一样宽，所以间距是固定的，
+    /* 把这一排书摆开：每本书的宽度按自己的封面来，
+       所以每一本的宽度都要单独算，
        整排从左边开始排好，再整体居中。
-       Spread the row out: every book is the same width, so the gap between
-       them is fixed, and the row is lined up from the left and then
-       centred as a whole. */
+       Spread the row out: the width of each book follows its own cover,
+       so the width of every one is worked out on its own, and the row is
+       lined up from the left and then centred as a whole. */
     function layOut() {
-        var width = parseFloat(books[0].style.width) || 0;
         var gap = BOOK_GAP;
-        var totalWidth = width * books.length + gap * (books.length - 1);
+        var totalWidth = 0;
+
+        for (var w = 0; w < books.length; w++) {
+            totalWidth += parseFloat(books[w].style.width) || 0;
+        }
+
+        totalWidth += gap * (books.length - 1);
 
         /* 整排比架子窄就居中，宽了就从左边开始排。
            Centre the row if it is narrower than the shelf, otherwise start
@@ -1643,27 +1675,60 @@ function initCatalogueShelf() {
 
         books.forEach(function (el, index) {
             el.style.left = cursor.toFixed(1) + "px";
-            cursor += width + gap;
+            cursor += (parseFloat(el.style.width) || 0) + gap;
         });
     }
 
     /* 屏幕窄的时候，书要一起缩小，不然右边那本会掉出画面。
        On a narrow screen the books have to shrink together, otherwise the
        one on the right falls out of the picture. */
-    function fitScale() {
-        /* 架子上一次只摆一个分类的书，最多五本。
-           所以按五本来算宽度，而不是按架子上的总本数，
+    function fitScale(perCategory) {
+        /* 架子上一次只摆一个分类的书，
+           所以按这一类实际有多少本来算宽度，
+           而不是按架子上的总本数，
            不然传送带上的十三本会把书缩得很小。
-           Only one category stands on the shelf at a time, and the largest
-           of them has five books. So the width is worked out from five
-           books and not from the total on the shelf, otherwise the
-           thirteen books on the belt would make everything tiny. */
-        var perCategory = 5;
+           只摆三本的时候书就大一点，
+           摆五本的时候书就小一点，
+           每一类都是满满一排的样子。
+           Only one category stands on the shelf at a time, so the width is
+           worked out from how many books that category really has and not
+           from the total on the shelf, otherwise the thirteen books on the
+           belt would make everything tiny. With three books the books are
+           bigger and with five they are smaller, and each category fills
+           its row the same way. */
+        if (!perCategory || perCategory < 1) {
+            perCategory = 5;
+        }
+
+        /* 每本书的宽度按自己的封面来，
+           所以要按最宽的那一本来算，
+           不然那一本会掉出画面。
+           The width of each book follows its own cover, so the widest one
+           is the one to work from, or that one would fall out of the
+           picture. */
+        var maxRatio = BOOK_RATIO;
+
+        for (var r = 0; r < books.length; r++) {
+            var img = books[r].querySelector("img");
+
+            if (img && img.naturalWidth && img.naturalHeight) {
+                var one = img.naturalWidth / img.naturalHeight;
+
+                if (one > maxRatio) {
+                    maxRatio = one;
+                }
+            }
+        }
+
+        /* 比例不能差太多，所以最宽的书也不超过这个宽度。
+           The shapes must not differ too much, so the widest book is no
+           wider than this. */
+        maxRatio = Math.min(BOOK_RATIO * 1.25, maxRatio);
 
         /* 每一本都是同一个尺寸，所以并排的宽度直接算出来。
            Every book is the same size now, so the width of the row is
            worked out straight away. */
-        var bookWidth = BOOK_HEIGHT * BOOK_RATIO;
+        var bookWidth = BOOK_HEIGHT * maxRatio;
         var fullWidth = bookWidth * perCategory + BOOK_GAP * (perCategory - 1);
 
         /* 架子有多宽。 */
@@ -1716,6 +1781,33 @@ function initCatalogueShelf() {
         }
     })();
 
+    /* 最多的一类有几本书。
+       算书的尺寸要按最多的那一类来，
+       这样每一类摆出来都放得下，
+       书的大小也就只由一类里最多的那几本决定。
+       How many books the largest category holds. The size of the books is
+       worked out from the largest of them, so that every category fits,
+       and the size is decided by the biggest category alone. */
+    function largestCategory() {
+        var counts = {};
+        var most = 0;
+
+        for (var key in CATEGORY_OF) {
+            if (!Object.prototype.hasOwnProperty.call(CATEGORY_OF, key)) {
+                continue;
+            }
+
+            var name = CATEGORY_OF[key];
+            counts[name] = (counts[name] || 0) + 1;
+
+            if (counts[name] > most) {
+                most = counts[name];
+            }
+        }
+
+        return most || 5;
+    }
+
     /* 摆书：随机挑几本，把封面放上去。 */
     /* Set the shelf up: pick a few books at random and put their covers on it. */
     function setUp() {
@@ -1741,13 +1833,54 @@ function initCatalogueShelf() {
         /* 屏幕窄就把书一起缩小，先算出缩放比例。 */
         /* On a narrow screen the books shrink together, so work out the
            scale first. */
-        var scale = fitScale();
+        var scale = fitScale(largestCategory());
 
         books.forEach(function (el, index) {
             place(el, index, books.length, scale);
         });
 
         layOut();
+
+        /* 封面图是一张张下载回来的，
+           下载完才知道它到底有多宽多高。
+           所以图都到位以后再摆一次，
+           这时候每本书的盒子才能照自己的封面定下大小。
+           The covers arrive one by one, and only once they are here do we
+           know how wide and how tall each one is. So the shelf is set up
+           again when the pictures have all arrived, and only then can the
+           box of each book take the shape of its own cover. */
+        var pending = 0;
+
+        books.forEach(function (el) {
+            var img = el.querySelector("img");
+
+            if (!img) {
+                return;
+            }
+
+            if (img.complete && img.naturalWidth) {
+                return;
+            }
+
+            pending++;
+
+            var done = function () {
+                pending--;
+
+                if (pending <= 0) {
+                    var again = fitScale(largestCategory());
+
+                    books.forEach(function (one, index) {
+                        place(one, index, books.length, again);
+                    });
+
+                    layOut();
+                }
+            };
+
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+        });
 
         /* 最受欢迎的那一本：也就是最新登记的那一本，
            也就是数据里最后那本。这里给它一个金色角标。

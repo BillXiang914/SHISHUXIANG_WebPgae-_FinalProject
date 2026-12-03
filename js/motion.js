@@ -522,14 +522,19 @@ function layShelf(shelf, shown) {
         return;
     }
 
-    var width = parseFloat(shown[0].style.width) || 0;
+    /* 每本书的宽度按自己的封面来，
+       所以每一本的宽度都要单独算。
+       The width of each book follows its own cover,
+       so the width of every one is worked out on its own. */
+    var gap = shelfGap();
+    var total = 0;
 
-    if (!width) {
-        return;
+    for (var w = 0; w < shown.length; w++) {
+        total += parseFloat(shown[w].style.width) || 0;
     }
 
-    var gap = shelfGap();
-    var total = width * shown.length + gap * (shown.length - 1);
+    total += gap * (shown.length - 1);
+
     var span = Math.max(240, shelf.clientWidth - 24);
 
     /* 书摆成一排，两边一样长。
@@ -538,7 +543,7 @@ function layShelf(shelf, shown) {
 
     for (var i = 0; i < shown.length; i++) {
         shown[i].style.left = cursor.toFixed(1) + "px";
-        cursor += width + gap;
+        cursor += (parseFloat(shown[i].style.width) || 0) + gap;
     }
 
     var board = shelf.querySelector(".cat-shelf-board");
