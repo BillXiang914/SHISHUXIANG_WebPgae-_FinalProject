@@ -564,8 +564,8 @@
    项目里没有"展开封面"这个功能，所以这一部分处理的是已有的两处封面：
    书单页右上角的书架，和欢迎区的 3D 书封。
 
-   书架：去掉一直在起伏的呼吸动画，星星角标不再自己闪，
-   改成鼠标靠近那一本时才轻轻亮一下。
+   书架：书轻轻浮在架子上，鼠标放上去时封面放大一点，
+   点一下就进到这本书的详情页。
    书封：轮转本身保留，落定时间已经收过。
 
    注意书架那一段：书的前倾和推移是靠 transform 做的，
@@ -573,30 +573,117 @@
    关键帧里的值比基础规则更优先，所以直接把动画关掉，
    书就不会再跟着鼠标动了。
    所以这里把 transform 抄到基础规则上，让它常驻，
-   然后只把"呼吸"那 8px 的起伏去掉。
+   然后把"呼吸"那 8px 的起伏换成更轻的浮动。
 
    There is no "open the cover" feature here, so this part deals with the
    two covers that do exist: the shelf in the top right of the catalogue
    page and the turning covers in the hero.
 
-   The shelf loses its breathing, and the gold star no longer pulses on its
-   own. It brightens only when the mouse comes near that book.
+   The books float gently on the shelf, the cover grows a little when the
+   mouse comes to it, and a click opens the page for that book.
 
    Note the shelf: the lean and the push are done with transform, and the
    old transform was written into the keyframes of the breathing
    animation. Values in keyframes beat the plain rule, so switching the
    animation off would leave the books no longer following the mouse. The
    transform is therefore copied into the plain rule so that it stays, and
-   only the eight-pixel rise of the breathing is taken away.
+   the eight-pixel rise of the breathing is traded for a lighter float.
    ========================================================================== */
 
-/* ---- 书架上的书：不再无限起伏，但保留前倾  |  The shelf stops breathing ---- */
+/* ---- 书架上的书：轻轻浮着，但仍然跟着鼠标前倾  |  The books float, and still lean ---- */
+.cat-shelf-link {
+    position: absolute;
+    bottom: 40px;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    /* 链接本身不做变形，书在里面做
+       The link itself does not move; the book inside it does. */
+    transform-style: preserve-3d;
+    /* 书原来相对架子绝对定位，现在架子上的位置归链接管，
+       书改成普通的流，填满链接就好。
+       The book used to be placed absolutely against the shelf. Now the
+       link holds that place and the book is left in the normal flow, so
+       it simply fills the link. */
+    border-radius: 3px 5px 5px 3px;
+    /* 架子整个是 pointer-events: none，那是给空木板用的，
+       免得挡住下面的文字。但书要能点、能放大，所以这里打开。
+       The shelf as a whole is pointer-events: none, which is there for the
+       empty board so that it does not block the words below. But the books
+       have to be clickable and grow, so it is switched back on here. */
+    pointer-events: auto;
+}
+
+.cat-shelf-link:hover {
+    text-decoration: none;
+}
+
 .cat-shelf-book {
-    animation: none;
+    /* 相对链接定位，填满整个链接
+       Placed against the link, filling all of it. */
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    height: 100%;
+    animation: mxShelfFloat 6s ease-in-out infinite;
     transform:
         translate3d(var(--push), var(--lift), 0)
         rotateY(var(--lean))
         rotateZ(var(--tilt, 0deg));
+    cursor: pointer;
+    /* 这里不再裁切，封面放大以后要能露到书外面，
+       金色星星角标也要能露在书的左上角。
+       Nothing is clipped here any more: the cover has to be able to grow
+       past the edges of the book, and the gold star has to sit just
+       outside the top left corner. */
+    overflow: visible;
+    border-radius: 3px 5px 5px 3px;
+}
+
+/* 浮动的起伏只有 6px，比原来的呼吸轻得多
+   The rise of the float is only six pixels, much lighter than the old
+   breathing. */
+@keyframes mxShelfFloat {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 -6px;
+    }
+}
+
+/* 悬停时封面放大一点  |  The cover grows a little on hover */
+.cat-shelf-book img {
+    transition: transform 320ms var(--mx-ease-color);
+    /* 封面自己有圆角，放大以后才不会露出方角
+       The cover rounds its own corners, so the grown cover has no
+       square edges showing. */
+    border-radius: 3px 5px 5px 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cat-shelf-book:hover img {
+        transform: scale(1.08);
+    }
+}
+
+@media (hover: none) {
+    .cat-shelf-book:hover img {
+        transform: none;
+    }
+}
+
+/* 悬停时整本书往上抬一点，阴影跟着变深
+   The book lifts a little as a whole and the shadow deepens. */
+@media (hover: hover) and (pointer: fine) {
+    .cat-shelf-book:hover {
+        box-shadow:
+            3px 0 0 rgba(238, 232, 216, 0.55),
+            5px 0 0 rgba(120, 100, 70, 0.30),
+            0 16px 28px rgba(15, 40, 80, 0.48);
+    }
 }
 
 /* 星星角标不再自己闪  |  The gold star stops pulsing */
@@ -721,29 +808,17 @@
 }
 
 /* ==========================================================================
-   第 12 部分：统一的区块淡入
+   第 12 部分：区块淡入
    PART 12: THE SECTION FADE IN
    --------------------------------------------------------------------------
-   原来各小节淡入是 24px 位移、0.6s、ease 曲线。
-   统一到基线：16px、360ms、进场缓动。
+   这一段原本想把各小节的淡入统一到基线上，
+   现在按要求还原：交给 style.css 里原来那套（24px 位移、0.6s、ease 曲线），
+   motion.css 不再插手，滚动淡入保持改动前的样子。
 
-   The sections used to fade in over twenty-four pixels, 0.6s and a plain
-   ease curve. They are brought onto the baseline: sixteen pixels, 360ms
-   and the enter curve.
+   This part used to bring the section fade onto the baseline. As asked, it
+   is put back: style.css keeps the original rules, twenty-four pixels,
+   0.6s and the plain ease curve, and the motion layer keeps out of it.
    ========================================================================== */
-
-.fade-in {
-    opacity: 0;
-    transform: translateY(var(--mx-rise));
-    transition:
-        opacity var(--mx-dur-enter) var(--mx-ease-enter),
-        transform var(--mx-dur-enter) var(--mx-ease-enter);
-}
-
-.fade-in.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
 
 /* ==========================================================================
    第 13 部分：Hero 背景光晕
@@ -886,15 +961,7 @@
     opacity: 1;
 }
 
-/* 低性能设备：区块淡入只保留透明度  |  The sections only fade */
-.mx-lite .fade-in {
-    transform: none;
-    transition: opacity var(--mx-dur-enter) linear;
-}
-
-.mx-lite .fade-in.is-visible {
-    transform: none;
-}
+/* 低性能设备：区块淡入保持原样，不动它  |  The section fade is left as it is */
 
 /* 低性能设备：错误消息直接出现  |  The error messages just appear */
 .mx-lite .error-msg {
@@ -926,9 +993,9 @@
     animation: none;
 }
 
-/* 低性能设备：书架上的书不再起伏，星星也不再闪
+/* 低性能设备：书架上的书不再浮动，星星也不再闪
    transform 还是要留着，前倾靠的就是它。
-   Low-powered devices: the shelf stops breathing and the star stops
+   Low-powered devices: the shelf stops floating and the star stops
    pulsing, but the transform stays, because the lean depends on it. */
 .mx-lite .cat-shelf-book {
     animation: none;
@@ -1052,9 +1119,9 @@
             color var(--mx-dur-micro) var(--mx-ease-color);
     }
 
-    /* 书架上的书不再起伏，星星也不再闪
+    /* 书架上的书不再浮动，星星也不再闪
        transform 还是要留着，前倾靠的就是它。
-       The shelf stops breathing and the star stops pulsing, but the
+       The shelf stops floating and the star stops pulsing, but the
        transform stays, because the lean depends on it. */
     .cat-shelf-book {
         animation: none;
@@ -1062,6 +1129,12 @@
             translate3d(var(--push), var(--lift), 0)
             rotateY(var(--lean))
             rotateZ(var(--tilt, 0deg));
+    }
+
+    .cat-shelf-book img,
+    .cat-shelf-book:hover img {
+        transform: none;
+        transition: none;
     }
 
     .cat-shelf-book.is-starred::before {
@@ -1096,15 +1169,7 @@
         transform: none;
     }
 
-    /* 区块淡入只保留透明度  |  The sections only fade */
-    .fade-in {
-        transform: none;
-        transition: opacity var(--mx-dur-enter) linear;
-    }
-
-    .fade-in.is-visible {
-        transform: none;
-    }
+    /* 区块淡入保持原样，不动它  |  The section fade is left as it is */
 
     /* 光晕不漂  |  The aurora does not drift */
     .hero-aurora-blob,

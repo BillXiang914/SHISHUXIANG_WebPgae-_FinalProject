@@ -326,16 +326,25 @@ function initMotionDetail() {
 }
 
 /* ==========================================================================
-   第 5 部分：书架上的金色角标
-   PART 5: THE GOLD STAR ON THE SHELF
+   第 5 部分：书架上的书
+   PART 5: THE BOOKS ON THE SHELF
    --------------------------------------------------------------------------
-   角标原来自己一直闪，现在改成鼠标靠近那一本时才轻轻亮一下。
-   原来的逻辑在 main.js 里，这里只多听一个鼠标移动，
-   找出离鼠标最近的那一本，给它加一个 mx-star-near 类。
+   书上原来已经有图片、书名和一个可点的样子，但没有真的能点。
+   这里做三件事：
 
-   The star used to pulse on its own. Now it brightens when the mouse comes
-   near that book. The original logic stays in main.js; this only listens
-   for the mouse, finds the nearest book and gives it an mx-star-near class.
+   1. 把每一本书包成链接，指向这本书的详情页。
+      main.js 已经把书名放在 data-book 上了，直接拿来用。
+   2. 每本书的浮动快慢和起手都不一样，这样不会齐刷刷一起动。
+   3. 鼠标靠近时，金色角标轻轻亮一下。
+
+   The books already had a cover, a title and something that looked
+   clickable, but nothing actually was. Three things are done here:
+
+   1. Each book is wrapped in a link to its own detail page. main.js has
+      already put the title on data-book, so it is used straight away.
+   2. Every book floats at its own speed and starts at its own moment, so
+      they never move in unison.
+   3. The gold star brightens when the mouse comes near that book.
    ========================================================================== */
 
 function initMotionShelf() {
@@ -345,6 +354,69 @@ function initMotionShelf() {
         return;
     }
 
+    var books = shelf.querySelectorAll(".cat-shelf-book");
+
+    if (books.length === 0) {
+        return;
+    }
+
+    /* ---- 1. 把书变成链接  |  Turning the books into links ---- */
+    for (var i = 0; i < books.length; i++) {
+        var book = books[i];
+        var name = book.getAttribute("data-book");
+
+        /* 书名还没写上去就不用管，那说明这一页没有书架
+           Without a title there is nothing to link to, which means this
+           page has no shelf. */
+        if (!name) {
+            continue;
+        }
+
+        var link = document.createElement("a");
+        link.className = "cat-shelf-link";
+        link.href = "book.html?book=" + encodeURIComponent(name);
+        link.title = name;
+        link.setAttribute("aria-label", name);
+
+        /* 书的位置（left 和宽窄）是 main.js 写在这个盒子上的。
+           现在盒子要搬进链接里，所以位置得挪到链接上，
+           盒子自己恢复成原来的样子。
+           The position of the book, its left and its size, was written by
+           main.js on that box. Now the box moves into the link, so the
+           position moves to the link and the box goes back to how it was. */
+        link.style.left = book.style.left;
+        link.style.width = book.style.width;
+        link.style.height = book.style.height;
+        book.style.left = "";
+        book.style.width = "";
+        book.style.height = "";
+
+        /* 把书搬进链接里，再把链接放到原来书的位置上
+           The book moves into the link, and the link takes the place the
+           book was in. */
+        book.parentNode.insertBefore(link, book);
+        link.appendChild(book);
+    }
+
+    /* ---- 2. 每本书的浮动错开  |  Staggering the float ---- */
+    /* main.js 给每本书设过动画的时长和延迟，那是给原来的呼吸动画用的。
+       现在换成浮动，所以重新给一套更慢的。
+       main.js had set a duration and a delay for the old breathing. Now
+       that the float has taken its place, a slower set is put in. */
+    var floats = shelf.querySelectorAll(".cat-shelf-book");
+
+    for (var f = 0; f < floats.length; f++) {
+        /* 每本书的时长在 5.4 秒到 7.6 秒之间
+           The duration lies between 5.4 and 7.6 seconds for each book. */
+        floats[f].style.animationDuration = (5.4 + Math.random() * 2.2).toFixed(2) + "s";
+
+        /* 起始时刻往后错开，负数表示从动画中途开始
+           The start is pushed back, and a negative number means it begins
+           halfway through the animation. */
+        floats[f].style.animationDelay = (-Math.random() * 4).toFixed(2) + "s";
+    }
+
+    /* ---- 3. 鼠标靠近时角标亮起  |  The star brightens near the mouse ---- */
     /* 系统要求减少动效或者设备性能不足，就不做这个
        Nothing to do when the system asks for less motion or the device is
        slow. */
@@ -355,12 +427,6 @@ function initMotionShelf() {
     /* 触屏没有鼠标靠近这一说
        A touch screen has no mouse coming near anything. */
     if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) {
-        return;
-    }
-
-    var books = shelf.querySelectorAll(".cat-shelf-book");
-
-    if (books.length === 0) {
         return;
     }
 
@@ -390,8 +456,8 @@ function initMotionShelf() {
         var nearest = null;
         var nearestDistance = Infinity;
 
-        for (var i = 0; i < books.length; i++) {
-            var bookRect = books[i].getBoundingClientRect();
+        for (var i = 0; i < floats.length; i++) {
+            var bookRect = floats[i].getBoundingClientRect();
             var bx = bookRect.left - rect.left + bookRect.width / 2;
             var by = bookRect.top - rect.top + bookRect.height / 2;
             var dx = x - bx;
@@ -400,7 +466,7 @@ function initMotionShelf() {
 
             if (distance < nearestDistance) {
                 nearestDistance = distance;
-                nearest = books[i];
+                nearest = floats[i];
             }
         }
 
