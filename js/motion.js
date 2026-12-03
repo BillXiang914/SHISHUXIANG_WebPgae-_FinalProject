@@ -957,14 +957,20 @@ function initShelfSky() {
 
     /* 点的数量按面板的面积算。
        面板宽一点、窄一点，星星的疏密看着都一样。
+       点要多到铺满整个面板，看过去是一片星海，
+       中间没有大片空白的地方。
        The number of points follows the size of the panel, so the stars
-       look just as dense whether the panel is wide or narrow. */
-    var DOTS_PER_PIXEL = 0.13;   /* 每平方像素几个点  Points per square pixel */
-    var MIN_DOTS = 70;           /* 少也要这么多点  At least this many */
-    var MAX_DOTS = 190;          /* 多也不超过这些  And never more than this */
-    var LINK_DISTANCE = 132;     /* 相距这么近才牵线  Only this close draws a line */
-    var MOUSE_RADIUS = 150;      /* 鼠标的影响范围  How far the mouse reaches */
-    var MOUSE_PULL = 0.55;       /* 被吸过去的力气  How hard they are pulled */
+       look just as dense whether the panel is wide or narrow. There are
+       enough of them to fill the whole panel, so it reads as a sea of
+       stars with no big bare patches left in it. */
+    var DOTS_PER_PIXEL = 0.62;   /* 每平方像素几个点  Points per square pixel */
+    var MIN_DOTS = 260;          /* 少也要这么多点  At least this many */
+    var MAX_DOTS = 620;          /* 多也不超过这些  And never more than this */
+    var LINK_DISTANCE = 118;     /* 相距这么近才牵线  Only this close draws a line */
+    var MOUSE_RADIUS = 130;      /* 鼠标的影响范围  How far the mouse reaches */
+    var MOUSE_PULL = 0.10;       /* 被吸过去的力气，很轻  How hard they are pulled, very gently */
+    var RETURN_SPEED = 0.022;   /* 离开以后慢慢回去  The way they drift back, slowly */
+    var FRICTION = 0.985;        /* 摩擦很小，速度掉得慢  Very little friction, they lose speed slowly */
 
     /* 三种颜色，跟面板的蓝调配。
        Three colours, to go with the blue of the panel. */
@@ -1014,15 +1020,18 @@ function initShelfSky() {
             dots.push({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                /* 基础速度。慢慢飘，不着急。
-                   The base speed. They drift slowly, there is no hurry. */
-                vx: (Math.random() - 0.5) * 0.35,
-                vy: (Math.random() - 0.5) * 0.35,
+                /* 基础速度。很小的数，点只是慢慢地飘。
+                   这个数小，鼠标的吸力也就相对温和。
+                   The base speed. A very small number, the points only
+                   drift slowly. Because it is small, the pull of the
+                   mouse stays gentle in comparison. */
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
                 bx: 0,
                 by: 0,
                 /* 半径很小，小点才像星星
                    A small radius, so the points read as stars. */
-                r: Math.random() * 1.4 + 0.8,
+                r: Math.random() * 1.3 + 0.7,
                 color: COLORS[Math.floor(Math.random() * COLORS.length)],
                 /* 每颗点自己的亮度，慢慢地闪
                    Each point has its own brightness, and it blinks slowly. */
@@ -1030,7 +1039,7 @@ function initShelfSky() {
                 /* 有些点会亮一点，是画面里的主角
                    Some points are a little brighter, they are the ones you
                    look at first. */
-                bright: Math.random() < 0.16
+                bright: Math.random() < 0.12
             });
         }
 
@@ -1046,8 +1055,12 @@ function initShelfSky() {
         for (var i = 0; i < dots.length; i++) {
             var d = dots[i];
 
-            /* 鼠标在附近的时候，往鼠标那边靠一点
-               When the mouse is near, come a little towards it. */
+            /* 鼠标在附近的时候，往鼠标那边靠一点。
+               力气很轻，只是一点点地挪，
+               不会一下子全被吸过去。
+               When the mouse is near they come a little towards it. The
+               pull is very weak, they only drift over a little at a time
+               and are not all swept away at once. */
             if (mouse.x !== null) {
                 var dx = mouse.x - d.x;
                 var dy = mouse.y - d.y;
@@ -1063,13 +1076,19 @@ function initShelfSky() {
 
             /* 摩擦力，免得越走越快
                Friction, so they never speed up for good. */
-            d.vx *= 0.94;
-            d.vy *= 0.94;
+            d.vx *= FRICTION;
+            d.vy *= FRICTION;
 
-            /* 慢慢回到自己的基础速度
-               Slowly come back to their own base speed. */
-            d.vx += (d.bx - d.vx) * 0.05;
-            d.vy += (d.by - d.vy) * 0.05;
+            /* 慢慢回到自己的基础速度。
+               这一点很重要：回到原位要花很长的时间，
+               所以鼠标扫过去以后，点是慢慢散开的，
+               不是一下子弹回去。
+               Slowly come back to their own base speed. This matters: it
+               takes a long time to get back, so after the mouse sweeps
+               past the points spread apart slowly instead of springing
+               straight back. */
+            d.vx += (d.bx - d.vx) * RETURN_SPEED;
+            d.vy += (d.by - d.vy) * RETURN_SPEED;
 
             d.x += d.vx;
             d.y += d.vy;
@@ -1097,10 +1116,14 @@ function initShelfSky() {
                 var dist = Math.sqrt(dx * dx + dy * dy);
 
                 if (dist < LINK_DISTANCE) {
-                    /* 越近线越清楚，越远越淡
+                    /* 越近线越清楚，越远越淡。
+                       点多了以后线要更淡一点，
+                       不然整个面板会被线条糊住。
                        The nearer they are the clearer the line, and it
-                       fades as they move apart. */
-                    var alpha = (1 - dist / LINK_DISTANCE) * 0.20;
+                       fades as they move apart. With so many points the
+                       lines have to be fainter, or the panel turns into a
+                       mesh of them. */
+                    var alpha = (1 - dist / LINK_DISTANCE) * 0.13;
 
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
@@ -1126,7 +1149,7 @@ function initShelfSky() {
                     ctx.moveTo(p.x, p.y);
                     ctx.lineTo(mouse.x, mouse.y);
                     ctx.strokeStyle = "rgba(120, 175, 235, " +
-                        (0.30 * (1 - mdist / MOUSE_RADIUS)).toFixed(3) + ")";
+                        (0.22 * (1 - mdist / MOUSE_RADIUS)).toFixed(3) + ")";
                     ctx.lineWidth = 1;
                     ctx.stroke();
                 }
@@ -1255,13 +1278,13 @@ function drawStillSky(canvas, frame) {
     canvas.height = Math.round(h * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    var count = 90;
+    var count = 380;
 
     for (var i = 0; i < count; i++) {
         var x = Math.random() * w;
         var y = Math.random() * h;
-        var r = Math.random() * 1.4 + 0.8;
-        var alpha = 0.25 + Math.random() * 0.4;
+        var r = Math.random() * 1.3 + 0.7;
+        var alpha = 0.22 + Math.random() * 0.38;
 
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
