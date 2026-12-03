@@ -1064,13 +1064,15 @@
    sits on a light pad, so the reader notices at once that the shelf changes
    every time. */
 .cat-shelf-note {
-    /* 原来这行字是绝对定位、左右拉满的文字。这里改成自己居中，
+    /* 这行字现在站在架子外面，用普通的排版。
+       原来这里写的是"绝对定位、左右拉满"，改成自己居中，
        药丸形状才不会被拉成一整条。
-       The line used to be absolutely positioned and stretched from side to
-       side. It now centres itself, so the pill is not pulled into a bar. */
-    left: 50%;
+       The line now stands outside the shelf and is laid out normally. It
+       used to be absolutely positioned and stretched from side to side;
+       it now centres itself, so the pill is not pulled into a bar. */
+    left: auto;
     right: auto;
-    transform: translateX(-50%);
+    transform: none;
     white-space: nowrap;
     display: inline-block;
     font-size: 13.5px;

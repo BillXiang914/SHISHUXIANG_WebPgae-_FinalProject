@@ -176,7 +176,8 @@ li { margin-bottom: 6px; }
         "title"
         "text"
         "filter"
-        "shelf";
+        "shelf"
+        "note";
     row-gap: 0;
     align-items: start;
 }
@@ -204,6 +205,16 @@ li { margin-bottom: 6px; }
     max-width: 900px;
     margin-left: auto;
     margin-right: auto;
+}
+
+/* 架子下面那行提示。它现在站在架子外面，
+   所以要自己占一格，跟着架子一起居中。
+   The line of text below the shelf. It now stands outside the shelf, so
+   it takes a row of its own and centres itself along with the shelf. */
+.section-page-intro > .cat-shelf-note {
+    grid-area: note;
+    justify-self: center;
+    margin: 14px 0 0;
 }
 
 /* 分隔线（hr）的样式  |  Style for the horizontal rule */
@@ -3588,14 +3599,21 @@ h3 .en-text {
 /* ---- 书架下方那行字 ---- */
 /* The line of text below the shelf */
 .cat-shelf-note {
-    position: absolute;
-    left: 0;
-    right: 0;
-    /* 放在木板下面那一段空地里，
-       不再压在架子上，所以书滑过去不会挡住它。
-       It sits in the space below the board, and no longer lies over the
-       shelf, so a book drifting past cannot cover it. */
-    bottom: -34px;
+.cat-shelf-note {
+    /* 这行字放在架子外面，用普通的排版落在架子下面。
+       原来它压在架子里面，靠着往下探出容器来显示，
+       而传送带为了裁切横向滑走的书，把整个架子设成了
+       overflow: hidden，结果这行字就被切掉了一截，
+       书从上面滑过去正好压住它。现在它自己站在架子外面，
+       谁也挡不住它。
+       This line sits outside the shelf and takes its place in the normal
+       flow below it. It used to lie inside the shelf and reach out past
+       the bottom of the container, but the belt needs the whole shelf to
+       be overflow: hidden so that the books sliding sideways are cut off,
+       and that cut the line in half, with the books passing right over
+       it. Now it stands outside on its own and nothing can cover it. */
+    position: static;
+    margin: 14px 0 0;
     text-align: center;
     /* 字号比原来大一些，这一行才看得清
        The type is a little larger, so the line can be read. */

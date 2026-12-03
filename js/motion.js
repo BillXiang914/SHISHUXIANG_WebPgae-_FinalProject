@@ -601,6 +601,41 @@ function shelfGap() {
     return 8;
 }
 
+/* 架子下面那行字跟着形态变。
+   全部的时候书缓缓经过，选定某一类以后书轻轻浮动，
+   这行字要说清楚现在是哪一种。
+   The line below the shelf follows the shape. With every category shown
+   the books drift past; once one category is picked they float gently.
+   The line has to say which of the two it is. */
+function updateShelfNote(category) {
+    var note = document.querySelector(".cat-shelf-note");
+
+    if (!note) {
+        return;
+    }
+
+    var en = note.querySelector(".en-text");
+    var zh = note.childNodes[0];
+
+    if (category === "all") {
+        if (zh) {
+            zh.nodeValue = "书会缓缓经过";
+        }
+
+        if (en) {
+            en.textContent = "The books drift by";
+        }
+    } else {
+        if (zh) {
+            zh.nodeValue = "书会轻轻浮动";
+        }
+
+        if (en) {
+            en.textContent = "The books float gently";
+        }
+    }
+}
+
 /* 只按分类排书，不做传送带。
    系统要求减少动效的时候用这个：书不转，但架子还是要按分类分开，
    不然十三本书一起站在架子上会掉出画面。
@@ -635,6 +670,8 @@ function sortOnly(buttons, links) {
     }
 
     function apply(category) {
+        updateShelfNote(category);
+
         var shown = [];
 
         for (var j = 0; j < links.length; j++) {
@@ -765,6 +802,8 @@ function initMotionConveyor() {
 
     /* ---- 2. 切换形态  |  Switching between the shapes ---- */
     function applyShape(category) {
+        updateShelfNote(category);
+
         /* 全部：传送带，所有书都出来
            All: the conveyor belt, and every book comes out. */
         if (category === "all") {
