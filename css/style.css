@@ -552,6 +552,35 @@ hr {
     }
 }
 
+/* ---- 窄一点的平板：600 到 780 之间  |  A narrow tablet: between 600 and 780 ----
+   这个宽度里搜索框已经藏起来了，但导航的三个链接
+   加起来还是比横条宽一点点，页面右边多出一条横向滚动条。
+   把链接的内边距收紧，站名也小一点，就挤得下了。
+   At this width the search box has already gone, but the three nav links
+   together are still a little wider than the bar, and the page grows a
+   sideways scrollbar. Tightening the padding of the links and the size
+   of the site name makes everything fit. */
+@media screen and (max-width: 780px) {
+    .header-inner {
+        gap: 10px;
+        padding: 0 14px;
+    }
+
+    .header-site-title {
+        font-size: 20px;
+        letter-spacing: 1px;
+    }
+
+    .header-nav {
+        gap: 2px;
+    }
+
+    .header-nav-link {
+        padding: 8px 7px;
+        font-size: 14px;
+    }
+}
+
 
 /* ==========================================================================
    第 5 部分：欢迎区与按钮
@@ -1855,6 +1884,44 @@ hr {
     }
 }
 
+/* ---- 中等宽度：表格自己横向滚动  |  Middle widths: the tables scroll by themselves ----
+   641px 到 900px 之间，表格还是普通表格，
+   但五列加上"交换数量""协调人"已经快放不下了。
+   提前让它变成可以自己横向滚的块，
+   整页就不会多出一条难看的横向滚动条。
+   Between 641px and 900px the table is still an ordinary table, but five
+   columns with the counts and the coordinators are already too much for
+   the width. Making it a block that scrolls sideways from here on keeps
+   the whole page from growing an ugly sideways scrollbar. */
+@media screen and (max-width: 900px) {
+    .table-schedule,
+    .table-price {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .table-schedule thead,
+    .table-price thead,
+    .table-schedule tbody,
+    .table-price tbody,
+    .table-schedule tr,
+    .table-price tr {
+        display: table;
+        width: max-content;
+        min-width: 100%;
+        table-layout: auto;
+    }
+
+    .table-schedule th,
+    .table-price th,
+    .table-schedule td,
+    .table-price td {
+        white-space: nowrap;
+    }
+}
+
 /* ---- 手机：小于 640px  ---- */
 @media screen and (max-width: 640px) {
     body {
@@ -2837,8 +2904,21 @@ h3 .en-text {
     .table-price tbody,
     .table-schedule tr,
     .table-price tr {
+        /* 这里用 max-content，不是 100%。
+           单元格不换行的时候，内容有多宽表格就有多宽，
+           外面那个 overflow-x:auto 负责横向滚动。
+           如果写成 100%，表格会被压到屏幕宽度，
+           可内容又不换行，于是表格撑破容器，
+           整页就多出一条难看的横向滚动条。
+           max-content rather than 100%. The cells do not wrap, so the table
+           is as wide as its content, and the overflow-x:auto on the outside
+           does the sideways scrolling. With 100% the table would be squeezed
+           to the width of the screen while its content stayed wide, so the
+           table would burst out of the box and the whole page would grow a
+           sideways scrollbar. */
         display: table;
-        width: 100%;
+        width: max-content;
+        min-width: 100%;
         table-layout: auto;
     }
 
