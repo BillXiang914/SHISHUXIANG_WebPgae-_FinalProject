@@ -1642,8 +1642,25 @@ function initCatalogueShelf() {
 
         var width = height * ratio;
 
-        el.style.width = width.toFixed(1) + "px";
-        el.style.height = height.toFixed(1) + "px";
+        /* 书的盒子有时候外面还套着一个链接，
+           那是动效层后来加的。
+           位置和大小都记在链接上，
+           所以这里要跟着链接一起改，
+           不然链接还是旧的大小，
+           书就会跑到框外面去，或者挤在一起。
+           The box of a book sometimes has a link wrapped around it, put
+           there by the motion layer later. The place and the size are
+           both kept on the link, so it has to be changed as well, or the
+           link keeps the old size and the book ends up outside the frame
+           or bunched up together. */
+        var box = el;
+
+        if (el.parentNode && el.parentNode.className === "cat-shelf-link") {
+            box = el.parentNode;
+        }
+
+        box.style.width = width.toFixed(1) + "px";
+        box.style.height = height.toFixed(1) + "px";
 
         /* 每本书往旁边歪一点点，像真的靠在架子上。 */
         /* Each book leans a little to one side, as if it were really
@@ -1662,8 +1679,22 @@ function initCatalogueShelf() {
         var gap = BOOK_GAP;
         var totalWidth = 0;
 
+        /* 大小和位置有时候记在书上，
+           有时候记在套着书的链接上，
+           两种都要算进去。
+           The size and the place are sometimes kept on the book and
+           sometimes on the link wrapped around it, and both have to be
+           counted. */
+        function boxOf(el) {
+            if (el.parentNode && el.parentNode.className === "cat-shelf-link") {
+                return el.parentNode;
+            }
+
+            return el;
+        }
+
         for (var w = 0; w < books.length; w++) {
-            totalWidth += parseFloat(books[w].style.width) || 0;
+            totalWidth += parseFloat(boxOf(books[w]).style.width) || 0;
         }
 
         totalWidth += gap * (books.length - 1);
@@ -1674,8 +1705,10 @@ function initCatalogueShelf() {
         var cursor = Math.max(4, (span - totalWidth) / 2 + 4);
 
         books.forEach(function (el, index) {
-            el.style.left = cursor.toFixed(1) + "px";
-            cursor += (parseFloat(el.style.width) || 0) + gap;
+            var box = boxOf(el);
+
+            box.style.left = cursor.toFixed(1) + "px";
+            cursor += (parseFloat(box.style.width) || 0) + gap;
         });
     }
 

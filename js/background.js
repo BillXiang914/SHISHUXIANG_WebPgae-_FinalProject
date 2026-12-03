@@ -2,13 +2,19 @@
    拾书巷 · 动态背景层 background.js
    Shishuxiang · The Dynamic Background Layer
    --------------------------------------------------------------------------
+   一片会流动的夜空：闪烁的星星、偶尔划过的流星、
+   还有缓缓飘浮的字母和数字。
+
+   A night sky that moves: twinkling stars, the occasional meteor, and
+   letters and numbers drifting slowly.
+
    这个文件只负责画背景，不碰任何业务逻辑。
    它不改数据、不改名、不删除任何已有功能，
-   只是在画布上画几个很淡的星点、粒子和漂浮的单词。
+   只是在画布上画星星、流星和漂浮的字符。
 
    This file paints the background and touches no business logic.
-   It changes no data, renames nothing and removes nothing. It only draws a
-   few very faint stars, particles and floating words on a canvas.
+   It changes no data, renames nothing and removes nothing. It only draws
+   stars, meteors and floating characters on a canvas.
 
    它是独立的 IIFE，不依赖 js/main.js 和 js/motion.js，
    就算那两个文件出错，背景也不会把页面带崩。
@@ -157,40 +163,29 @@
         return r + ", " + g + ", " + b;
     }
 
+    /* 夜空的三档深蓝，和 hero 区一模一样
+       The three deep blues of the night sky, the same as the hero's */
     var COL = {
-        ink:   readColor("--color-primary", "42, 127, 212"),
-        gold:  readColor("--color-secondary", "245, 166, 35"),
-        slate: readColor("--color-text-muted", "123, 139, 156")
+        star:  readColor("--sky-star", "255, 255, 255"),
+        gold:  readColor("--sky-gold", "245, 166, 35"),
+        blue:  readColor("--sky-blue", "120, 180, 245"),
+        ink:   readColor("--color-primary", "42, 127, 212")
     };
 
     /* ==========================================================================
-       第 3 部分：状态和小工具
-       PART 3: THE STATE AND A FEW HELPERS
+       第 3 部分：小工具
+       PART 3: LITTLE TOOLS
        ========================================================================== */
 
-    var W = 0;             /* 舞台宽度  Stage width */
-    var H = 0;             /* 舞台高度  Stage height */
-    var DPR = 1;           /* 屏幕密度  Screen density */
-
-    var stars = [];        /* 星光  The stars */
-    var words = [];        /* 漂浮的单词  The floating words */
-    var motes = [];        /* 知识粒子  The knowledge motes */
-
-    var time = 0;          /* 走过的秒数  Seconds elapsed */
-    var lastStamp = 0;     /* 上一帧的时刻  The stamp of the last frame */
-    var rafId = null;      /* 动画的句柄  The handle of the animation */
-    var running = false;   /* 动画在不在跑  Whether the animation runs */
-
-    /* 漂浮的词，都是和书有关的小词
-       The floating words, all small words to do with books */
-    var WORD_POOL = [
-        "book", "page", "read", "share", "note", "novel",
-        "study", "text", "chapter", "A", "B", "C", "a", "b", "c"
-    ];
-
     function clamp(value, low, high) {
-        if (value < low) { return low; }
-        if (value > high) { return high; }
+        if (value < low) {
+            return low;
+        }
+
+        if (value > high) {
+            return high;
+        }
+
         return value;
     }
 
@@ -199,87 +194,183 @@
     }
 
     function pick(list) {
-        return list[(Math.random() * list.length) | 0];
+        return list[Math.floor(Math.random() * list.length)];
     }
 
     /* ==========================================================================
-       第 4 部分：造出背景里的东西
-       PART 4: MAKING THE THINGS IN THE BACKGROUND
+       第 4 部分：漂浮的字母和数字
+       PART 4: THE FLOATING LETTERS AND NUMBERS
+       --------------------------------------------------------------------------
+       这些是背景里最"抢眼"的一层，所以要做得鲜明一点：
+       白色和奶黄交替，衬线体，带一点点发亮的边缘。
+       它们飘得很慢很轻，不会挡到正文。
+
+       These are the liveliest layer of the background, so they are made a
+       little brighter: white and cream gold in turn, a serif face, with a
+       faint lit edge. They drift slowly and lightly, never over the text.
        ========================================================================== */
 
-    /* ---- 一个漂浮的单词 ---- */
+    /* 校园书香感的一组字符：字母、数字、少量符号
+       A set of characters with a campus and bookish feel: letters,
+       numbers and a few signs */
+    var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".split("");
+
+    /* 偶尔来一个特别一点的书香符号
+       Every now and then a slightly more bookish sign */
+    var RARE_GLYPHS = "&*+·§¶†‡".split("");
+
     function newWord(spread) {
-        return {
-            text: pick(WORD_POOL),
-            x: Math.random() * W,
-            /* 初次出场时铺满整个舞台，之后从底下慢慢升上来
-               When it first appears it is spread over the whole stage,
-               after that it rises slowly from below */
-            y: spread ? Math.random() * H : H + between(40, 160),
-            size: between(11, 31),
-            /* 每秒只升 3 到 12 像素，非常慢
-               It rises 3 to 12 pixels a second, very slowly */
-            vy: -between(3, 12),
-            vx: between(-1.5, 1.5),
-            swayAmp: between(5, 19),      /* 左右摇的幅度  The width of the sway */
-            swaySpeed: between(0.12, 0.34),
-            phase: Math.random() * Math.PI * 2,
-            rotation: between(-0.15, 0.15),
-            vRotation: between(-0.008, 0.008),
-            /* 极低的透明度，绝不抢正文
-               A very low opacity, it never competes with the text */
-            alpha: between(0.035, 0.09),
-            color: Math.random() < 0.5 ? COL.ink : COL.slate
-        };
-    }
+        var isRare = Math.random() < 0.16;
 
-    /* ---- 一个知识粒子 ---- */
-    function newMote(spread) {
+        var text = isRare ? pick(RARE_GLYPHS) : pick(GLYPHS);
+
         return {
             x: Math.random() * W,
-            y: spread ? Math.random() * H : H + 20,
-            r: between(0.8, 2.8),
-            vy: -between(4, 16),
-            vx: between(-3, 3),
-            speed: between(0.4, 1.3),
+            y: spread ? Math.random() * H : H + 40,
+            /* 字号比之前大一些，才够醒目
+               A little larger than before, so it really reads */
+            size: between(22, 54),
+            /* 上升速度，很慢
+               The speed of the rise, very slow */
+            vy: -between(4, 13),
+            /* 左右摇曳的幅度
+               How far it sways to either side */
+            sway: between(8, 26),
+            swaySpeed: between(0.10, 0.26),
             phase: Math.random() * Math.PI * 2,
-            alpha: between(0.06, 0.16),
-            color: Math.random() < 0.3 ? COL.gold : COL.ink
+            /* 颜色：白为主，奶黄点缀
+               The colour: mostly white, with cream gold for company */
+            color: Math.random() < 0.30 ? COL.gold : COL.star,
+            /* 透明度：比之前的 0.09 高不少，要看得清
+               The opacity: much higher than the old 0.09, so it is seen */
+            alpha: between(0.30, 0.62),
+            text: text
         };
     }
 
     /* ==========================================================================
-       第 5 部分：布置整个舞台
-       PART 5: SETTING UP THE WHOLE STAGE
+       第 5 部分：星星
+       PART 5: THE STARS
+       --------------------------------------------------------------------------
+       星星是夜空的主角，所以要够亮。
+       每一颗有自己的亮度底线和摆动幅度，闪动的节奏也不同，
+       这样整片天看起来是活的，而不是一起一伏。
+
+       The stars are the main act of the night sky, so they have to be
+       bright. Each one has its own floor and its own depth of swing, and
+       they twinkle at different speeds, so the whole sky looks alive
+       instead of breathing in unison.
        ========================================================================== */
+
+    function newStar() {
+        return {
+            x: Math.random() * W,
+            y: Math.random() * H,
+            /* 半径比之前大，星星才看得清
+               A bigger radius than before, so the star is actually seen */
+            r: between(0.9, 2.9),
+            /* 亮度底线明显提高
+               The floor of the brightness is clearly higher now */
+            base: between(0.30, 0.85),
+            /* 摆动幅度
+               The depth of the swing */
+            amp: between(0.10, 0.28),
+            /* 闪动速度，每颗不一样
+               The speed of the twinkle, different for every star */
+            speed: between(0.35, 1.25),
+            phase: Math.random() * Math.PI * 2,
+            /* 大部分是白的，少量带一点蓝或金
+               Mostly white, a few with a touch of blue or gold */
+            color: Math.random() < 0.72 ? COL.star
+                : (Math.random() < 0.5 ? COL.blue : COL.gold)
+        };
+    }
+
+    /* ==========================================================================
+       第 6 部分：流星
+       PART 6: THE METEORS
+       --------------------------------------------------------------------------
+       流星从斜上方划向斜下方，尾巴越远越淡。
+       出现的频率不高：平均几秒才有一颗，平时整片天是安静的。
+
+       A meteor runs from the upper side down to the lower side, its tail
+       fading as it goes. They do not come often: on average one every few
+       seconds, and in between the sky is quiet.
+       ========================================================================== */
+
+    function newMeteor(spread) {
+        /* 起点在上方偏左或偏右，斜着往下走
+           The start is up above, to one side or the other, running
+           diagonally down */
+        var fromLeft = Math.random() < 0.5;
+
+        /* 斜率：大部分接近 45 度，有的陡一些、有的缓一些
+           The slope: mostly near forty five degrees, some steeper and
+           some shallower */
+        var slope = between(0.62, 1.15);
+
+        var startX = fromLeft ? between(-0.12, 0.34) * W : between(0.66, 1.12) * W;
+        var startY = between(-0.16, 0.16) * H;
+
+        return {
+            x: startX,
+            y: startY,
+            /* 速度：快，但是一条细线，不是很粗的棒子
+               The speed: quick, but a thin line and not a fat bar */
+            vx: (fromLeft ? 1 : -1) * between(230, 400),
+            vy: (fromLeft ? 1 : -1) * between(230, 400) * slope,
+            /* 尾巴有多长（像素）
+               How long the tail is, in pixels */
+            length: between(90, 230),
+            /* 整条流星能活多久
+               How long the meteor lives */
+            life: between(0, 1),
+            /* 每次活多久
+               How long each run lasts */
+            span: between(0.85, 1.9),
+            /* 亮度：温和，不刺眼
+               The brightness: gentle, not harsh */
+            alpha: between(0.42, 0.80),
+            color: Math.random() < 0.78 ? COL.star : COL.gold,
+            width: between(0.8, 1.9)
+        };
+    }
+
+    /* ==========================================================================
+       第 7 部分：画出那些东西
+       PART 7: BUILDING THE SCENE
+       ========================================================================== */
+
+    var stars = [];
+    var words = [];
+    var meteors = [];
+
+    var W = 0;
+    var H = 0;
+    var dpr = 1;
+    var time = 0;
+
+    /* 流星的出场节奏：安静的时候很长，来一颗的时候很热闹
+       The rhythm of the meteors: long stretches of quiet, then a
+       short burst of excitement */
+    var meteorCooldown = 2.5;
 
     function build() {
         var factor = lowPower ? 0.45 : 1;
 
-        /* ---- 微弱闪烁的星点 ---- */
-        /* 数量按面积算，屏幕大小不同疏密看着一样
-           The count follows the area, so it looks the same on any screen */
-        var starCount = clamp(Math.round((W * H) / 26000 * factor), 14, 90);
+        /* ---- 星星：数量按面积算，屏幕大小不同疏密看着一样 ---- */
+        /* The stars: the count follows the area, so it looks the same on
+           any screen */
+        var starCount = clamp(Math.round((W * H) / 9000 * factor), 40, 220);
 
         stars = [];
 
         for (var i = 0; i < starCount; i++) {
-            stars.push({
-                x: Math.random() * W,
-                y: Math.random() * H,
-                r: between(0.5, 1.7),
-                /* 基础亮度和晃动的幅度，亮度始终很低
-                   The base brightness and the depth of the swing, both low */
-                base: between(0.07, 0.20),
-                amp: between(0.04, 0.13),
-                speed: between(0.25, 0.85),
-                phase: Math.random() * Math.PI * 2,
-                color: Math.random() < 0.35 ? COL.gold : COL.slate
-            });
+            stars.push(newStar());
         }
 
-        /* ---- 漂浮的单词和字母 ---- */
-        var wordCount = Math.max(4, Math.round(14 * factor));
+        /* ---- 漂浮的字母和数字 ---- */
+        var wordCount = Math.max(6, Math.round(13 * factor));
 
         words = [];
 
@@ -287,137 +378,246 @@
             words.push(newWord(true));
         }
 
-        /* ---- 柔和流动的知识粒子 ---- */
-        var moteCount = Math.max(6, Math.round(24 * factor));
-
-        motes = [];
-
-        for (var m = 0; m < moteCount; m++) {
-            motes.push(newMote(true));
-        }
+        /* ---- 流星：一次只放几颗在飞 ---- */
+        meteors = [];
 
         time = 0;
+        meteorCooldown = between(1.6, 4.2);
     }
 
     /* ==========================================================================
-       第 6 部分：量好画布
-       PART 6: MEASURING THE CANVAS
+       第 8 部分：量好画布
+       PART 8: MEASURING THE CANVAS
        ========================================================================== */
 
     function resize() {
         /* 先把强度这一档重新算一遍：窗口尺寸变了，
            手机和电脑之间来回切换，这一档也要跟着变。
+
            Work out the tier again first: when the window changes, or the
            page moves between a phone and a computer, the tier changes too. */
         lowPower = isLowPower();
 
         var rect = scene.getBoundingClientRect();
 
-        W = Math.max(1, Math.round(rect.width));
-        H = Math.max(1, Math.round(rect.height));
+        W = Math.max(1, Math.round(rect.width || window.innerWidth));
+        H = Math.max(1, Math.round(rect.height || window.innerHeight));
 
-        /* 高分屏上把画布放大，线条才不会被拉粗；
-           手机上封顶 1.5，免得白白吃内存。
-           On a high density screen the canvas is enlarged so the strokes do
-           not come out thick; on a phone it stops at 1.5 to spare memory. */
-        DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2);
+        /* 像素比：手机上封顶 1.5，桌面上封顶 2，
+           省得在高分屏上画太多像素。
+           The pixel ratio: capped at 1.5 on a phone and at 2 on a
+           desktop, so a high density screen is not asked for too many
+           pixels. */
+        var wanted = window.devicePixelRatio || 1;
 
-        canvas.width = Math.round(W * DPR);
-        canvas.height = Math.round(H * DPR);
+        dpr = lowPower ? Math.min(wanted, 1.5) : Math.min(wanted, 2);
+
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+
         canvas.style.width = W + "px";
         canvas.style.height = H + "px";
-        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        try {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (err) {
+            /* 有些旧浏览器没有 setTransform，忽略即可
+               Some older browsers have no setTransform, never mind */
+        }
 
         build();
-
-        if (reduceMotion) {
-            drawScene(0);
-        }
     }
 
     /* ==========================================================================
-       第 7 部分：画一帧
-       PART 7: DRAWING ONE FRAME
+       第 9 部分：一帧一帧地画
+       PART 9: DRAWING IT FRAME BY FRAME
        ========================================================================== */
 
     function drawScene(dt) {
-        /* 要求减少动效时，位置一点不推进
-           When less motion is asked for, nothing moves at all */
-        var move = reduceMotion ? 0 : dt;
-
         ctx.clearRect(0, 0, W, H);
 
-        /* ---- 1. 星点：微弱地闪 ---- */
-        var i;
-
-        for (i = 0; i < stars.length; i++) {
+        /* ---- 星星：每颗按自己的节奏闪 ---- */
+        /* The stars: each one twinkles at its own speed */
+        for (var i = 0; i < stars.length; i++) {
             var star = stars[i];
+
             var starAlpha = star.base + Math.sin(time * star.speed + star.phase) * star.amp;
 
-            if (starAlpha <= 0.01) {
+            if (starAlpha <= 0.02) {
                 continue;
             }
 
             ctx.beginPath();
             ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(" + star.color + "," + starAlpha.toFixed(3) + ")";
+            ctx.fillStyle = "rgba(" + star.color + "," + Math.min(starAlpha, 1).toFixed(3) + ")";
             ctx.fill();
+
+            /* 亮星带一点点光晕，看起来更像星星
+               The brighter ones get a little halo, so they look like
+               stars and not like dots */
+            if (starAlpha > 0.62) {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r * 2.9, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(" + star.color + "," + (starAlpha * 0.16).toFixed(3) + ")";
+                ctx.fill();
+            }
         }
 
-        /* ---- 2. 知识粒子：柔和地往上飘 ---- */
-        for (i = 0; i < motes.length; i++) {
-            var mote = motes[i];
+        /* ---- 流星：线段加一条渐淡的尾巴 ---- */
+        /* The meteors: a line and a tail that fades away */
+        for (var m = 0; m < meteors.length; m++) {
+            var meteor = meteors[m];
 
-            mote.y += mote.vy * move;
-            mote.x += (mote.vx + Math.sin(time * mote.speed + mote.phase) * 10) * move;
+            /* 流星走过的方向，就是拖尾的方向
+               The way the meteor travels is the way the tail points */
+            var speed = Math.sqrt(meteor.vx * meteor.vx + meteor.vy * meteor.vy) || 1;
 
-            if (mote.y < -30) {
-                motes[i] = newMote(false);
+            var tailX = meteor.x - (meteor.vx / speed) * meteor.length;
+            var tailY = meteor.y - (meteor.vy / speed) * meteor.length;
+
+            /* 整条流星的亮度：出场时快速亮起，然后慢慢暗下去
+               The brightness of the whole meteor: it comes up quickly
+               and then fades away slowly */
+            var fade = Math.sin(Math.min(meteor.life, 1) * Math.PI);
+
+            var headAlpha = meteor.alpha * fade;
+
+            if (headAlpha <= 0.02) {
                 continue;
             }
 
-            var moteAlpha = mote.alpha * (0.55 + 0.45 * Math.sin(time * mote.speed * 1.7 + mote.phase));
+            /* 尾巴：从头到尾越来越淡
+               The tail: fainter and fainter from the head to the end */
+            var steps = 9;
 
-            if (moteAlpha <= 0.005) {
-                continue;
+            for (var s = 1; s <= steps; s++) {
+                var t = s / steps;
+
+                var px = meteor.x + (tailX - meteor.x) * t;
+                var py = meteor.y + (tailY - meteor.y) * t;
+
+                var tailAlpha = headAlpha * (1 - t) * 0.62;
+
+                if (tailAlpha <= 0.01) {
+                    continue;
+                }
+
+                ctx.beginPath();
+                ctx.arc(px, py, meteor.width * (1 - t * 0.55), 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(" + meteor.color + "," + tailAlpha.toFixed(3) + ")";
+                ctx.fill();
             }
 
+            /* 星星的那一头最亮
+               The head of the meteor is the brightest part */
             ctx.beginPath();
-            ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(" + mote.color + "," + moteAlpha.toFixed(3) + ")";
+            ctx.arc(meteor.x, meteor.y, meteor.width * 1.35, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(" + meteor.color + "," + headAlpha.toFixed(3) + ")";
             ctx.fill();
         }
 
-        /* ---- 3. 漂浮的单词和字母：慢慢上浮，左右摇一摇 ---- */
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        /* ---- 漂浮的字母和数字 ---- */
+        /* The floating letters and numbers */
+        for (var w = 0; w < words.length; w++) {
+            var word = words[w];
 
-        for (i = 0; i < words.length; i++) {
-            var word = words[i];
-
-            word.y += word.vy * move;
-            word.x += (word.vx + Math.sin(time * word.swaySpeed + word.phase) * word.swayAmp) * move;
-            word.rotation += word.vRotation * move;
-
-            if (word.y < -70) {
-                words[i] = newWord(false);
-                continue;
-            }
+            /* 上下飘，左右摇
+               Up and down, and swaying to either side */
+            var offsetX = Math.sin(time * word.swaySpeed + word.phase) * word.sway;
 
             ctx.save();
-            ctx.translate(word.x, word.y);
-            ctx.rotate(word.rotation);
-            ctx.font = '400 ' + word.size.toFixed(1) + 'px Georgia, "Times New Roman", serif';
+            ctx.translate(word.x + offsetX, word.y);
+            ctx.font = "italic " + word.size.toFixed(0) + "px Georgia, 'Times New Roman', serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            /* 一层淡淡的描边，让字在深蓝上也立得住
+               A faint outline, so the characters hold their own on the
+               deep blue */
+            ctx.fillStyle = "rgba(" + word.color + "," + (word.alpha * 0.30).toFixed(3) + ")";
+            ctx.fillText(word.text, 1.6, 1.6);
+
             ctx.fillStyle = "rgba(" + word.color + "," + word.alpha.toFixed(3) + ")";
             ctx.fillText(word.text, 0, 0);
+
             ctx.restore();
         }
     }
 
     /* ==========================================================================
-       第 8 部分：主循环
-       PART 8: THE MAIN LOOP
+       第 10 部分：走一步
+       PART 10: TAKING A STEP
        ========================================================================== */
+
+    function step(dt) {
+        time += dt;
+
+        /* ---- 星星停在原地，只闪 ---- */
+        /* The stars stay where they are and only twinkle */
+        for (var i = 0; i < stars.length; i++) {
+            /* nothing to move, the twinkle is worked out in drawScene */
+        }
+
+        /* ---- 字母数字慢慢往上飘，飘出画面就从底下回来 ---- */
+        /* The letters and numbers drift up, and come back from the bottom
+           once they have left the screen */
+        for (var w = 0; w < words.length; w++) {
+            var word = words[w];
+
+            word.y += word.vy * dt;
+
+            if (word.y < -60) {
+                word.y = H + 60;
+                word.x = Math.random() * W;
+                word.text = Math.random() < 0.16 ? pick(RARE_GLYPHS) : pick(GLYPHS);
+            }
+        }
+
+        /* ---- 流星往前走，走完就消失 ---- */
+        /* The meteors travel on, and vanish when they are done */
+        var alive = [];
+
+        for (var m = 0; m < meteors.length; m++) {
+            var meteor = meteors[m];
+
+            meteor.x += meteor.vx * dt;
+            meteor.y += meteor.vy * dt;
+            meteor.life += dt / meteor.span;
+
+            if (meteor.life < 1 && meteor.y < H + 200 && meteor.x > -400 && meteor.x < W + 400) {
+                alive.push(meteor);
+            }
+        }
+
+        meteors = alive;
+
+        /* ---- 该来一颗新的流星了吗 ---- */
+        /* Is it time for a new meteor */
+        meteorCooldown -= dt;
+
+        if (meteorCooldown <= 0) {
+            /* 一次来一颗，安静为主，偶尔两颗一起
+               One at a time, mostly quiet, now and then two together */
+            meteors.push(newMeteor(false));
+
+            if (Math.random() < 0.18) {
+                meteors.push(newMeteor(false));
+            }
+
+            /* 下一颗等多久：安静的时间长一点
+               How long until the next one: the quiet stretches are longer */
+            meteorCooldown = between(2.4, 7.5) * (lowPower ? 1.6 : 1);
+        }
+    }
+
+    /* ==========================================================================
+       第 11 部分：动画的开关
+       PART 11: THE SWITCHES OF THE ANIMATION
+       ========================================================================== */
+
+    var rafId = null;
+    var running = false;
+    var lastStamp = 0;
 
     function frame(stamp) {
         if (!running) {
@@ -433,7 +633,7 @@
         lastStamp = stamp;
 
         if (!reduceMotion) {
-            time += dt;
+            step(dt);
         }
 
         drawScene(dt);
@@ -467,8 +667,8 @@
     }
 
     /* ==========================================================================
-       第 9 部分：事件
-       PART 9: THE EVENTS
+       第 12 部分：事件
+       PART 12: THE EVENTS
        ========================================================================== */
 
     /* ---- 窗口大小变了，过一会儿再重新量 ---- */
@@ -493,8 +693,8 @@
     });
 
     /* ==========================================================================
-       第 10 部分：启动
-       PART 10: STARTING UP
+       第 13 部分：启动
+       PART 13: STARTING UP
        ========================================================================== */
 
     resize();
