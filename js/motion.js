@@ -511,6 +511,81 @@ function initMotionShelf() {
    left on the shelf and the float takes over again.
    ========================================================================== */
 
+/* 架子上的书重新摆一遍，在架子上居中，
+   书太多的时候木板跟着一起加长。
+   书的大小一点不改，只是板子变长。
+   Lay the books on the shelf out again, centred on it. When there are too
+   many of them the board grows along with them. The size of the books is
+   not changed at all, only the board gets longer. */
+function layShelf(shelf, shown) {
+    if (!shown.length) {
+        return;
+    }
+
+    var width = parseFloat(shown[0].style.width) || 0;
+
+    if (!width) {
+        return;
+    }
+
+    var gap = shelfGap();
+    var total = width * shown.length + gap * (shown.length - 1);
+    var span = Math.max(240, shelf.clientWidth - 24);
+
+    /* 书摆成一排，两边一样长。
+       The books stand in a row with the same amount at each end. */
+    var cursor = (span - total) / 2 + 4;
+
+    for (var i = 0; i < shown.length; i++) {
+        shown[i].style.left = cursor.toFixed(1) + "px";
+        cursor += width + gap;
+    }
+
+    var board = shelf.querySelector(".cat-shelf-board");
+    var shadow = shelf.querySelector(".cat-shelf-shadow");
+
+    if (!board) {
+        return;
+    }
+
+    if (total + 24 > span) {
+        /* 书比架子宽，木板按书排的实际范围来定，
+           两边各多出一点点，够书站在上面。
+           The books are wider than the shelf, so the board takes the real
+           extent of the row, with a little more at each end for the books
+           to stand on. */
+        var rowLeft = (span - total) / 2 + 4;
+        var rowWidth = total - gap + 16;
+
+        board.style.left = rowLeft.toFixed(1) + "px";
+        board.style.right = "auto";
+        board.style.width = rowWidth.toFixed(1) + "px";
+
+        /* 板子下面的影子也跟着拉长，不然影子短一截，
+           看着板子像悬空
+           The shadow under the board is stretched to match, or it would be
+           shorter than the board and the board would look as if it were
+           hanging in the air. */
+        if (shadow) {
+            shadow.style.left = (rowLeft + 12).toFixed(1) + "px";
+            shadow.style.right = "auto";
+            shadow.style.width = (rowWidth - 24).toFixed(1) + "px";
+        }
+    } else {
+        /* 书放得下，木板回到原来的宽度
+           The books fit, so the board goes back to its own width. */
+        board.style.left = "";
+        board.style.right = "";
+        board.style.width = "";
+
+        if (shadow) {
+            shadow.style.left = "";
+            shadow.style.right = "";
+            shadow.style.width = "";
+        }
+    }
+}
+
 /* 架子上的书之间留多少空隙。
    这个数是 main.js 定的，动效层照着用，
    两边就不会各写一套数字而对不上。
@@ -556,25 +631,7 @@ function sortOnly(buttons, links) {
     /* 把留下的书重新摆一遍，居中放好
        Lay the books that are left out again, centred. */
     function reFlow(shown) {
-        if (!shown.length) {
-            return;
-        }
-
-        var width = parseFloat(shown[0].style.width) || 0;
-
-        if (!width) {
-            return;
-        }
-
-        var gap = shelfGap();
-        var total = width * shown.length + gap * (shown.length - 1);
-        var span = Math.max(240, shelf.clientWidth - 24);
-        var cursor = Math.max(4, (span - total) / 2 + 4);
-
-        for (var i = 0; i < shown.length; i++) {
-            shown[i].style.left = cursor.toFixed(1) + "px";
-            cursor += width + gap;
-        }
+        layShelf(shelf, shown);
     }
 
     function apply(category) {
@@ -727,6 +784,24 @@ function initMotionConveyor() {
                 beltLinks[i].style.display = "";
             }
 
+            /* 传送带上的书一直在动，木板保持原来的宽度就好
+               The books on the belt are always moving, so the board keeps
+               the width it had. */
+            var board = shelf.querySelector(".cat-shelf-board");
+            var shadow = shelf.querySelector(".cat-shelf-shadow");
+
+            if (board) {
+                board.style.left = "";
+                board.style.right = "";
+                board.style.width = "";
+            }
+
+            if (shadow) {
+                shadow.style.left = "";
+                shadow.style.right = "";
+                shadow.style.width = "";
+            }
+
             return;
         }
 
@@ -735,6 +810,19 @@ function initMotionConveyor() {
            left on it. */
         shelf.classList.remove("mx-conveyor");
         shelf.classList.add("mx-floating");
+
+        /* 带子上的那些书全都要收起来。
+           它们是传送带的副本，选了某一个分类以后就不该再出现，
+           否则全部十三本书会跟这一类一起站在架子上。
+           All the books on the belt have to be put away. They are copies
+           made for the belt, and once a single category is picked they
+           should not be there any more, or all thirteen would stand on
+           the shelf together with that one group. */
+        var beltLinks = belt.querySelectorAll(".cat-shelf-link");
+
+        for (var b = 0; b < beltLinks.length; b++) {
+            beltLinks[b].style.display = "none";
+        }
 
         /* 把原本那些书放回架子上，再按分类藏掉不要的
            The original books go back onto the shelf, and the ones that do
@@ -758,28 +846,10 @@ function initMotionConveyor() {
         reFlow(shown);
     }
 
-    /* 把浮动的书重新摆一遍，居中放好
-       Lay the floating books out again, centred. */
+    /* 把浮动的书重新摆一遍，在架子上居中
+       Lay the floating books out again, centred on the shelf. */
     function reFlow(shown) {
-        if (!shown.length) {
-            return;
-        }
-
-        var width = parseFloat(shown[0].style.width) || 0;
-
-        if (!width) {
-            return;
-        }
-
-        var gap = shelfGap();
-        var total = width * shown.length + gap * (shown.length - 1);
-        var span = Math.max(240, shelf.clientWidth - 24);
-        var cursor = Math.max(4, (span - total) / 2 + 4);
-
-        for (var i = 0; i < shown.length; i++) {
-            shown[i].style.left = cursor.toFixed(1) + "px";
-            cursor += width + gap;
-        }
+        layShelf(shelf, shown);
     }
 
     /* ---- 3. 跟着筛选按钮走  |  Following the filter buttons ---- */
