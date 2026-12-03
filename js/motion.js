@@ -660,6 +660,7 @@ function sortOnly(buttons, links) {
     shelf.style.setProperty("--mx-shelf-gap", shelfGap() + "px");
 
     var categoryOf = (window.SHISHUXIANG_SHELF && window.SHISHUXIANG_SHELF.categoryOf) || {};
+    var shelfAPI = window.SHISHUXIANG_SHELF || {};
 
     function categoryOfLink(el) {
         var book = el.querySelector(".cat-shelf-book");
@@ -676,6 +677,17 @@ function sortOnly(buttons, links) {
 
     function apply(category) {
         updateShelfNote(category);
+
+        /* 换分类以后，书的大小要按这一类重新算。
+           书少的那一类要放大一点，
+           才摆得满这一排，不会两边空出来。
+           When the category changes the size of the books has to be worked
+           out again for that category. A category with fewer books is made
+           a little bigger, so it still fills its row instead of leaving
+           space at both ends. */
+        if (shelfAPI.refit) {
+            shelfAPI.refit(category === "all" ? "" : category);
+        }
 
         var shown = [];
 
@@ -747,6 +759,7 @@ function initMotionConveyor() {
        Which category each book belongs to was read by main.js from the
        groups already on the page. */
     var categoryOf = (window.SHISHUXIANG_SHELF && window.SHISHUXIANG_SHELF.categoryOf) || {};
+    var shelfAPI = window.SHISHUXIANG_SHELF || {};
 
     function categoryOfLink(el) {
         var book = el.querySelector(".cat-shelf-book");
@@ -779,6 +792,12 @@ function initMotionConveyor() {
                The copies are marked, so they are not mixed up with the
                books that were already on the shelf. */
             copy.setAttribute("data-belt-copy", "true");
+
+            /* 记下它是从第几本复制来的，
+               原件改了大小的时候好跟着一起改。
+               It remembers which book it was copied from, so that it can
+               change size along with the original. */
+            copy.setAttribute("data-belt-origin", String(r));
 
             /* 原来看板上的书是绝对定位的，左边留了一个位置。
                带子上的书是排在队列里的，这个位置得清掉，
@@ -835,6 +854,30 @@ function initMotionConveyor() {
                 beltLinks[i].style.display = "";
             }
 
+            /* 带子上的书是原件的复制品，
+               原件改了大小，复制品要跟着改，
+               不然带子上的书和架子上的书大小不一样。
+               The books on the belt are copies of the originals, so when the
+               originals change size the copies have to change with them,
+               or the books on the belt would not match the ones on the
+               shelf. */
+            for (var c = 0; c < beltLinks.length; c++) {
+                var copy = beltLinks[c];
+                var origin = copy.getAttribute("data-belt-origin");
+
+                if (!origin) {
+                    continue;
+                }
+
+                var source = links[origin];
+
+                if (!source) {
+                    continue;
+                }
+
+                copy.style.width = source.style.width;
+            }
+
             /* 传送带上的书一直在动，木板保持原来的宽度就好
                The books on the belt are always moving, so the board keeps
                the width it had. */
@@ -861,6 +904,15 @@ function initMotionConveyor() {
            left on it. */
         shelf.classList.remove("mx-conveyor");
         shelf.classList.add("mx-floating");
+
+        /* 这一类的书要重新算一次大小，
+           少的那一类放大一点，才摆得满这一排。
+           The books of this category have to be worked out again, so that
+           a category with fewer books is made a little bigger and still
+           fills its row. */
+        if (shelfAPI.refit) {
+            shelfAPI.refit(category);
+        }
 
         /* 带子上的那些书全都要收起来。
            它们是传送带的副本，选了某一个分类以后就不该再出现，

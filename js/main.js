@@ -1682,54 +1682,61 @@ function initCatalogueShelf() {
     /* 屏幕窄的时候，书要一起缩小，不然右边那本会掉出画面。
        On a narrow screen the books have to shrink together, otherwise the
        one on the right falls out of the picture. */
-    function fitScale(perCategory) {
+    function fitScale(category) {
         /* 架子上一次只摆一个分类的书，
-           所以按这一类实际有多少本来算宽度，
-           而不是按架子上的总本数，
-           不然传送带上的十三本会把书缩得很小。
-           只摆三本的时候书就大一点，
-           摆五本的时候书就小一点，
-           每一类都是满满一排的样子。
-           Only one category stands on the shelf at a time, so the width is
-           worked out from how many books that category really has and not
-           from the total on the shelf, otherwise the thirteen books on the
-           belt would make everything tiny. With three books the books are
-           bigger and with five they are smaller, and each category fills
-           its row the same way. */
-        if (!perCategory || perCategory < 1) {
-            perCategory = 5;
+           所以只算这一类的书，
+           而不是算架子上的全部十三本，
+           不然传送带上的书会把架子上的书缩得很小。
+           Only one category stands on the shelf at a time, so only that
+           category is counted and not all thirteen on the shelf, otherwise
+           the books on the belt would make the ones on the shelf tiny. */
+        if (!category) {
+            category = "";
         }
 
         /* 每本书的宽度按自己的封面来，
-           所以要按最宽的那一本来算，
-           不然那一本会掉出画面。
-           The width of each book follows its own cover, so the widest one
-           is the one to work from, or that one would fall out of the
-           picture. */
-        var maxRatio = BOOK_RATIO;
+           所以要一���一本加起来才知道这一排到底有多宽。
+           以前是拿最宽的那一本乘以本数，
+           方形的封面一多就估得比实际宽，
+           缩放就不到位，两边的书被边框切掉半本。
+           现在是每一本各算各的，再加起来，
+           算出来的就是这一排真实的宽度。
+           The width of each book follows its own cover, so the real width
+           of the row is only known by adding them up one by one. The width
+           used to be worked out from the widest one times the number of
+           books, and with square covers in the row that came out wider
+           than it really was, so the shrink fell short and the books at
+           either end were cut in half by the frame. Now every one is
+           counted on its own and added up, which is the real width of
+           the row. */
+        var rowWidth = 0;
+        var count = 0;
 
         for (var r = 0; r < books.length; r++) {
-            var img = books[r].querySelector("img");
+            var one = books[r];
+
+            if (category && one.getAttribute("data-category") !== category) {
+                continue;
+            }
+
+            var img = one.querySelector("img");
+            var ratio = BOOK_RATIO;
 
             if (img && img.naturalWidth && img.naturalHeight) {
-                var one = img.naturalWidth / img.naturalHeight;
-
-                if (one > maxRatio) {
-                    maxRatio = one;
-                }
+                ratio = img.naturalWidth / img.naturalHeight;
             }
+
+            ratio = Math.max(BOOK_RATIO * 0.78, Math.min(BOOK_RATIO * 1.25, ratio));
+
+            rowWidth += BOOK_HEIGHT * ratio;
+            count++;
         }
 
-        /* 比例不能差太多，所以最宽的书也不超过这个宽度。
-           The shapes must not differ too much, so the widest book is no
-           wider than this. */
-        maxRatio = Math.min(BOOK_RATIO * 1.25, maxRatio);
+        if (!count) {
+            return 1;
+        }
 
-        /* 每一本都是同一个尺寸，所以并排的宽度直接算出来。
-           Every book is the same size now, so the width of the row is
-           worked out straight away. */
-        var bookWidth = BOOK_HEIGHT * maxRatio;
-        var fullWidth = bookWidth * perCategory + BOOK_GAP * (perCategory - 1);
+        var fullWidth = rowWidth + BOOK_GAP * (count - 1);
 
         /* 架子有多宽。 */
         /* How wide the shelf is. */
@@ -1739,17 +1746,15 @@ function initCatalogueShelf() {
             return 1;
         }
 
+        /* 这一排要缩多少才放得下。
+           How much the row has to shrink to fit. */
         var scale = room / fullWidth;
 
-        /* 缩得太小就不好看了。
-           书至少要留在这个高度以上，
-           再窄的屏幕就宁可让书摆得开一点、边上溢出一点，
-           也不能把书缩成小小的一叠。
-           Shrinking them too far does not look good either. A book keeps at
-           least this height; on a narrower screen the row is allowed to
-           reach past the edge rather than the books shrinking down to
-           little things. */
-        var MIN_HEIGHT = 248;
+        /* 书缩得太小就不好看了，
+           所以至少要留在这个高度以上。
+           But there is a point where the books look too small, so a book
+           keeps at least this height. */
+        var MIN_HEIGHT = 210;
 
         if (BOOK_HEIGHT * scale < MIN_HEIGHT) {
             scale = MIN_HEIGHT / BOOK_HEIGHT;
@@ -1781,16 +1786,17 @@ function initCatalogueShelf() {
         }
     })();
 
-    /* 最多的一类有几本书。
+    /* 最多的一类是哪一类。
        算书的尺寸要按最多的那一类来，
        这样每一类摆出来都放得下，
        书的大小也就只由一类里最多的那几本决定。
-       How many books the largest category holds. The size of the books is
-       worked out from the largest of them, so that every category fits,
-       and the size is decided by the biggest category alone. */
+       Which category has the most books. The size of the books is worked
+       out from the largest of them, so that every category fits, and the
+       size is decided by the biggest category alone. */
     function largestCategory() {
         var counts = {};
         var most = 0;
+        var widest = "";
 
         for (var key in CATEGORY_OF) {
             if (!Object.prototype.hasOwnProperty.call(CATEGORY_OF, key)) {
@@ -1802,10 +1808,11 @@ function initCatalogueShelf() {
 
             if (counts[name] > most) {
                 most = counts[name];
+                widest = name;
             }
         }
 
-        return most || 5;
+        return widest;
     }
 
     /* 摆书：随机挑几本，把封面放上去。 */
@@ -1975,7 +1982,23 @@ function initCatalogueShelf() {
            motion layer uses the same numbers and the two sides cannot
            drift apart. */
         gap: BOOK_GAP,
-        height: BOOK_HEIGHT
+        height: BOOK_HEIGHT,
+        /* 换分类的时候，书要重新算一次大小，
+           少的那一类要放大一点，才摆得满这一排。
+           所以把重新排书的办法交出去。
+           When the category changes the books have to be worked out again,
+           so that a category with fewer books is made a little bigger and
+           still fills its row. So the way of setting the shelf up again
+           is handed over. */
+        refit: function (category) {
+            var scale = fitScale(category);
+
+            books.forEach(function (el, index) {
+                place(el, index, books.length, scale);
+            });
+
+            layOut();
+        }
     };
 }
 

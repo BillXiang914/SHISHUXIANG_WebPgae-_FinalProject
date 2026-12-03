@@ -210,11 +210,20 @@ li { margin-bottom: 6px; }
 /* 围着架子的那块面板才是排版的那一格，
    架子自己再在里面居中。
    The framed panel is the item that takes up the row, and the shelf
-   centres itself inside it. */
+   centres itself inside it.
+
+   面板要够宽，一排五本书才摆得下，
+   而且每本能摆得高一点，不会缩成小小一叠。
+   页面比这个窄的时候，面板自己收窄，
+   书再按比例缩小。
+   The panel has to be wide enough for a row of five books, and then each
+   one can be taller instead of shrinking away to nothing. Where the page
+   is narrower than this the panel narrows with it, and the books shrink
+   in proportion. */
 .section-page-intro > .cat-shelf-frame {
     grid-area: shelf;
     width: 100%;
-    max-width: 900px;
+    max-width: 1140px;
     margin: 26px auto 0;
 }
 
