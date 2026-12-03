@@ -654,9 +654,9 @@
     }
 }
 
-/* 悬停时封面放大一点  |  The cover grows a little on hover */
+/* 悬停时封面明显放大  |  The cover grows clearly on hover */
 .cat-shelf-book img {
-    transition: transform 320ms var(--mx-ease-color);
+    transition: transform 340ms var(--mx-ease-color);
     /* 封面自己有圆角，放大以后才不会露出方角
        The cover rounds its own corners, so the grown cover has no
        square edges showing. */
@@ -665,13 +665,37 @@
 
 @media (hover: hover) and (pointer: fine) {
     .cat-shelf-book:hover img {
-        transform: scale(1.08);
+        /* 放大到 1.28 倍，并且往外挪一点，
+           让它不只是变大，还像被抽出来一层。
+           Grown to 1.28 and pushed out a little, so it does not merely
+           get bigger but looks pulled forward a layer. */
+        transform: scale(1.28) translateY(-4px);
+        /* 放大以后加一点高光，边缘更清楚
+           A little glow on the grown cover so its edges read clearly. */
+        filter: drop-shadow(0 14px 26px rgba(15, 40, 80, 0.42));
+    }
+
+    /* 书封自己跟着往上抬，整本书像是被拿起来一点
+       The book itself lifts with it, as if it were picked up a little. */
+    .cat-shelf-book:hover {
+        transform:
+            translate3d(var(--push), calc(var(--lift) - 8px), 0)
+            rotateY(var(--lean))
+            rotateZ(var(--tilt, 0deg));
+    }
+
+    /* 悬停的那一本要浮到邻书上面来，不然放大以后会被旁边的书压住
+       The hovered book has to come up over its neighbours, otherwise the
+       grown cover would be cut off by the book next to it. */
+    .cat-shelf-link:hover {
+        z-index: 20;
     }
 }
 
 @media (hover: none) {
     .cat-shelf-book:hover img {
         transform: none;
+        filter: none;
     }
 }
 
@@ -682,7 +706,7 @@
         box-shadow:
             3px 0 0 rgba(238, 232, 216, 0.55),
             5px 0 0 rgba(120, 100, 70, 0.30),
-            0 16px 28px rgba(15, 40, 80, 0.48);
+            0 22px 38px rgba(15, 40, 80, 0.55);
     }
 }
 
@@ -704,6 +728,45 @@
 .cat-shelf-book.is-starred.mx-star-near::before {
     transform: scale(1.12);
     box-shadow: 0 4px 20px rgba(245, 192, 92, 0.85);
+}
+
+/* ---- 书架下面那行小字：让它显眼一点  |  The line under the shelf: make it stand out ---- */
+/* 原来这行字是浅灰的 11.5px，藏在架子底下几乎看不见。
+   现在换成主色、加大加粗，还垫一块淡底，
+   让人一眼就知道"每次打开书都不一样"。
+   This line used to be a pale 11.5px grey buried under the shelf, so it was
+   almost invisible. It is now in the primary colour, bigger and bold, and it
+   sits on a light pad, so the reader notices at once that the shelf changes
+   every time. */
+.cat-shelf-note {
+    /* 原来这行字是绝对定位、左右拉满的文字。这里改成自己居中，
+       药丸形状才不会被拉成一整条。
+       The line used to be absolutely positioned and stretched from side to
+       side. It now centres itself, so the pill is not pulled into a bar. */
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: 0.3px;
+    padding: 5px 16px;
+    /* 圆角药丸，和站点的圆角语言一致
+       A rounded pill, in line with the rounded shapes used elsewhere. */
+    border-radius: 999px;
+    background-color: var(--color-tint);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 2px 8px rgba(42, 127, 212, 0.12);
+}
+
+/* 英文那句跟在中文后面，浅一点，不抢主句
+   The English follows the Chinese, a shade quieter so it does not
+   compete with the main line. */
+.cat-shelf-note .en-text {
+    color: var(--color-text-muted);
+    font-weight: 500;
 }
 
 /* ==========================================================================
@@ -1005,6 +1068,22 @@
         rotateZ(var(--tilt, 0deg));
 }
 
+/* 低端设备上悬停不放大，只是静态显示
+   On low-powered devices nothing grows on hover, it just shows as it is. */
+.mx-lite .cat-shelf-book:hover {
+    transform:
+        translate3d(var(--push), var(--lift), 0)
+        rotateY(var(--lean))
+        rotateZ(var(--tilt, 0deg));
+}
+
+.mx-lite .cat-shelf-book img,
+.mx-lite .cat-shelf-book:hover img {
+    transform: none;
+    filter: none;
+    transition: none;
+}
+
 .mx-lite .cat-shelf-book.is-starred::before {
     animation: none;
     transform: scale(1);
@@ -1131,9 +1210,23 @@
             rotateZ(var(--tilt, 0deg));
     }
 
+    /* 悬停时也不再抬起、不放大
+       Nothing lifts or grows on hover either. */
+    .cat-shelf-book:hover {
+        transform:
+            translate3d(var(--push), var(--lift), 0)
+            rotateY(var(--lean))
+            rotateZ(var(--tilt, 0deg));
+        box-shadow:
+            3px 0 0 rgba(238, 232, 216, 0.55),
+            5px 0 0 rgba(120, 100, 70, 0.30),
+            0 10px 20px rgba(15, 40, 80, 0.38);
+    }
+
     .cat-shelf-book img,
     .cat-shelf-book:hover img {
         transform: none;
+        filter: none;
         transition: none;
     }
 
