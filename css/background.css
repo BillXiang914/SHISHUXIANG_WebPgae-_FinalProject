@@ -218,34 +218,42 @@ body {
 }
 
 /* ==========================================================================
-   第 5 部分：缓缓翻动的书页
-   PART 5: THE PAGES TURNING SLOWLY
+   第 5 部分：漂浮的书页
+   PART 5: THE PAGES DRIFTING BY
    --------------------------------------------------------------------------
-   四张纸，用纯 CSS 画出来：一条竖着的书脊，一道从左上到右下的纸面渐变，
-   一点投影。翻页以左边缘为轴，像从书脊那边掀起来。
+   四张真正的书页图片：书脊、淡淡的字行、段落的缩进、右下角翘起的一角。
+   图片本身是低调的蓝灰色，和夜空是一套颜色，不会跳出来。
 
-   Four sheets of paper, drawn in CSS alone: a spine down one side, a
-   diagonal wash across the paper and a little shadow. The turn pivots on
-   the left edge, the way a page lifts from the spine.
+   Four real pages of paper: a spine, faint lines of text, the indent at
+   the start of a paragraph and a corner turned up at the bottom right.
+   The pictures are a muted blue grey, the same family of colours as the
+   night sky, so they do not jump out of it.
 
-   动画只动 transform，不动 opacity，这样不会出现忽明忽暗的闪烁。
-   The animation moves transform only and never opacity, so there is no
-   flickering brightness.
+   为了让图片和夜空融在一起，再做两件事：
+   一是把整体透明度压低，二是加一层和夜空同色的薄雾罩在图片上，
+   这样纸看起来像浮在夜空里，而不是贴上去的一张图。
+
+   Two things are done to melt the pictures into the night sky: the
+   overall opacity is kept low, and a thin veil of the sky's own colour
+   is laid over the paper, so it looks like it floats in the sky rather
+   than being a picture pasted on top.
    ========================================================================== */
 
 .bg-page {
     position: absolute;
     width:  var(--w, 180px);
     height: var(--h, 240px);
+    /* 图片铺满整个框 */
+    /* The picture fills the whole box */
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-position: center center;
     border-radius: 3px 16px 16px 3px;
-    /* 夜空上要用浅色的纸，才看得见
-       On a night sky the paper has to be light to be seen at all */
-    background: linear-gradient(135deg,
-        rgba(255, 255, 255, 0.14) 0%,
-        rgba(255, 255, 255, 0.05) 45%,
-        rgba(255, 255, 255, 0) 100%);
-    border-left: 2px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
+    /* 纸浮在夜空上，底下有一点很淡的影
+       The paper floats on the night sky, with a faint shadow under it */
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(150, 178, 210, 0.14);
     /* 以左边缘为轴，像从书脊翻页
        The pivot is the left edge, the way a page turns on the spine */
     transform-origin: left center;
@@ -253,11 +261,41 @@ body {
     will-change: transform;
 }
 
+/* ---- 罩在纸上的一层夜空薄雾，让纸和背景融在一起 ---- */
+.bg-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* 和夜空同色，只是很淡
+       The same colour as the night sky, only very thin */
+    background: linear-gradient(150deg,
+        rgba(13, 44, 82, 0.30) 0%,
+        rgba(7, 23, 46, 0.42) 100%);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
 /* ---- 四张纸各自的位置、大小和节奏 ---- */
-.bg-page.p1 { left:  3%; top: 14%; --w: 210px; --h: 280px; --dur: 38s; --delay:   0s; opacity: .62; }
-.bg-page.p2 { left: 80%; top: 58%; --w: 170px; --h: 225px; --dur: 46s; --delay: -14s; opacity: .48; }
-.bg-page.p3 { left: 44%; top: 78%; --w: 140px; --h: 185px; --dur: 52s; --delay: -27s; opacity: .38; }
-.bg-page.p4 { left: 90%; top:  8%; --w: 125px; --h: 165px; --dur: 42s; --delay:  -9s; opacity: .44; }
+.bg-page.p1 {
+    left:  3%; top: 14%;
+    --w: 210px; --h: 280px; --dur: 38s; --delay:   0s; opacity: .34;
+    background-image: url("../images/bg-page-1.png");
+}
+.bg-page.p2 {
+    left: 80%; top: 58%;
+    --w: 170px; --h: 225px; --dur: 46s; --delay: -14s; opacity: .26;
+    background-image: url("../images/bg-page-2.png");
+}
+.bg-page.p3 {
+    left: 44%; top: 78%;
+    --w: 140px; --h: 185px; --dur: 52s; --delay: -27s; opacity: .20;
+    background-image: url("../images/bg-page-3.png");
+}
+.bg-page.p4 {
+    left: 90%; top:  8%;
+    --w: 125px; --h: 165px; --dur: 42s; --delay:  -9s; opacity: .22;
+    background-image: url("../images/bg-page-4.png");
+}
 
 /* ---- 翻页的关键帧 ---- */
 @keyframes bgPageTurn {
