@@ -744,7 +744,10 @@
 .cat-shelf-streak {
     position: absolute;
     left: 50%;
-    height: 2px;
+    /* 线段加粗一点，原来两像素太细，看着像一根线头
+       The line is a little thicker. Two pixels was too fine and looked
+       like a loose thread. */
+    height: 3px;
     width: 0;
     pointer-events: none;
     z-index: 1;
@@ -758,7 +761,7 @@
         rgba(245, 166, 35, 0) 0%,
         rgba(250, 190, 90, 0.95) 100%
     );
-    box-shadow: 0 0 8px rgba(245, 166, 35, 0.55);
+    box-shadow: 0 0 10px rgba(245, 166, 35, 0.6);
     transform-origin: left center;
 }
 
@@ -783,15 +786,15 @@
     100% {
         width: 0;
         opacity: 0;
-        transform: translateX(-260px) scaleX(1);
+        transform: translateX(-340px) scaleX(1);
     }
     20% {
         opacity: 0.9;
     }
     50% {
-        width: 260px;
-        opacity: 0.75;
-        transform: translateX(-260px) scaleX(1);
+        width: 340px;
+        opacity: 0.78;
+        transform: translateX(-340px) scaleX(1);
     }
     80% {
         opacity: 0.9;
@@ -811,8 +814,8 @@
         opacity: 0.9;
     }
     50% {
-        width: 260px;
-        opacity: 0.75;
+        width: 340px;
+        opacity: 0.78;
         transform: translateX(0) scaleX(-1);
     }
     80% {
@@ -843,12 +846,19 @@
 
 .cat-shelf.mx-conveyor::before {
     left: 0;
-    background: linear-gradient(to right, var(--color-bg, #f7fafd), rgba(247, 250, 253, 0));
+    /* 渐隐要融进面板边上的颜色，不然书滑到边上会看到一条
+       颜色不一样的边。面板边上是一层很淡的蓝，
+       这里就用同一层淡蓝化开。
+       The fade has to blend into the colour at the edge of the panel, or
+       a book sliding to the edge would show a strip of a different
+       colour. The panel ends in a pale blue, and the fade opens out of
+       the same pale blue. */
+    background: linear-gradient(to right, rgba(232, 241, 251, 0.92), rgba(232, 241, 251, 0));
 }
 
 .cat-shelf.mx-conveyor::after {
     right: 0;
-    background: linear-gradient(to left, var(--color-bg, #f7fafd), rgba(247, 250, 253, 0));
+    background: linear-gradient(to left, rgba(232, 241, 251, 0.92), rgba(232, 241, 251, 0));
 }
 
 /* 下面那行提示要在渐隐的上面，不然会被蒙住看不见
@@ -868,7 +878,9 @@
     position: absolute;
     top: 46px;
     bottom: 62px;
-    width: 3px;
+    /* 竖光加粗一点，原来三像素太细
+       The upright light is a little thicker. Three pixels was too fine. */
+    width: 4px;
     z-index: 2;
     pointer-events: none;
     border-radius: 3px;
@@ -878,7 +890,7 @@
         rgba(250, 190, 90, 0.85) 32%,
         rgba(245, 166, 35, 0) 100%
     );
-    box-shadow: 0 0 10px rgba(245, 166, 35, 0.45);
+    box-shadow: 0 0 14px rgba(245, 166, 35, 0.5);
 }
 
 .cat-shelf-side-left {
@@ -1478,6 +1490,37 @@
        The short line under the button stops too, only the colour stays. */
     .filter-btn::after {
         transition: none;
+    }
+
+    /* 面板里的装饰全部停下。
+       光点、流星和星图都留着，只是不再动，
+       面板还是好看的，只是安静一点。
+       All the decoration inside the panel stops. The lights, the shooting
+       stars and the star map all stay, they simply do not move any more,
+       so the panel still looks good, only quieter. */
+    .cat-shelf-mote,
+    .cat-shelf-shooting,
+    .cat-star,
+    .cat-star-line {
+        animation: none;
+    }
+
+    .cat-shelf-mote {
+        opacity: 0.7;
+        transform: none;
+    }
+
+    .cat-shelf-shooting {
+        display: none;
+    }
+
+    .cat-star {
+        opacity: 0.85;
+        transform: none;
+    }
+
+    .cat-star-line {
+        opacity: 0.5;
     }
 
     /* 详情页直接显示，不做入场

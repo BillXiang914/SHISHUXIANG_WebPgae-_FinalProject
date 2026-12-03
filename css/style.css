@@ -207,6 +207,17 @@ li { margin-bottom: 6px; }
     margin-right: auto;
 }
 
+/* 围着架子的那块面板才是排版的那一格，
+   架子自己再在里面居中。
+   The framed panel is the item that takes up the row, and the shelf
+   centres itself inside it. */
+.section-page-intro > .cat-shelf-frame {
+    grid-area: shelf;
+    width: 100%;
+    max-width: 900px;
+    margin: 26px auto 0;
+}
+
 /* 架子下面那行提示。它现在站在架子外面，
    所以要自己占一格，跟着架子一起居中。
    The line of text below the shelf. It now stands outside the shelf, so
@@ -3418,6 +3429,431 @@ h3 .en-text {
        room for it, or the line would fall on top of what is below. */
     height: 460px;
     pointer-events: none;
+}
+
+/* 架子现在站在边框面板里面，外边距由面板管，
+   架子自己不再另加一层空隙。
+   The shelf now stands inside the framed panel. The panel takes care of
+   the space around it, so the shelf does not add any of its own. */
+.cat-shelf-frame > .cat-shelf {
+    margin-top: 0;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+}
+
+/* ---- 围着架子的那块面板 ---- */
+/* The panel that frames the shelf */
+/* 这一块是围着架子的边框面板。里面铺了一层自己做的背景：
+   底下是一层很淡的蓝，从左上到右下慢慢变深，
+   上面浮着几点光，还有偶尔斜着划过的流星。
+   面板里面的空白因此不再是空白。
+   This is the framed panel around the shelf. Inside it is a background
+   made here: a very pale blue at the bottom deepening towards the
+   bottom right, a few lights floating over it and the occasional
+   shooting star crossing at an angle. The empty space inside the frame
+   is no longer empty. */
+.cat-shelf-frame {
+    position: relative;
+    /* 面板要裁掉越界的东西，流星划过边缘才不会拖出去
+       The panel clips what goes past its edge, so a shooting star
+       crossing the border does not trail outside it. */
+    overflow: hidden;
+    /* 底色：一层很淡的蓝到更深的蓝
+       The ground: a very pale blue going to a deeper blue. */
+    background:
+        radial-gradient(
+            ellipse 120% 90% at 78% 88%,
+            rgba(42, 127, 212, 0.10) 0%,
+            rgba(42, 127, 212, 0) 60%
+        ),
+        linear-gradient(
+            160deg,
+            rgba(247, 250, 253, 0) 0%,
+            rgba(232, 241, 251, 0.55) 55%,
+            rgba(214, 231, 248, 0.75) 100%
+        );
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    /* 内侧一圈很淡的光，贴着边框
+       A very pale light just inside the border. */
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 10px 30px rgba(20, 40, 75, 0.08);
+    /* 面板比架子高一点，架子的木板落在下面一点
+       The panel is a little taller than the shelf, so the board sits a
+       little further down. */
+    padding: 0 0 6px;
+}
+
+/* ---- 面板上缘的星图 ---- */
+/* The star map along the top of the panel */
+/* 面板上缘有一片很淡的星图，几颗小点用细线连起来。
+   点会一颗颗亮起来，像夜空里的星星在眨眼。
+   选某一类的时候架子上只有几本书，上半部分空得厉害，
+   这片星图正好把那块空白填上。
+   There is a very faint star map along the top of the panel, a few small
+   dots joined by thin lines. The dots light up one after another, like
+   stars winking in the night sky. When one category is picked there are
+   only a few books on the shelf and the upper half is left very empty,
+   and the star map fills that space in. */
+.cat-shelf-constellation {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    height: 150px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* 星图上的线段 */
+.cat-star-line {
+    position: absolute;
+    height: 1px;
+    transform-origin: left center;
+    /* 线很淡，只是把几点连起来，不要抢眼
+       The line is very faint. It only joins the dots together and should
+       not catch the eye. */
+    background: linear-gradient(
+        to right,
+        rgba(42, 127, 212, 0.45) 0%,
+        rgba(42, 127, 212, 0.18) 100%
+    );
+    animation: mxStarLine 9s ease-in-out infinite;
+}
+
+.cat-star-line-1 {
+    left: 6%;
+    top: 62px;
+    width: 128px;
+    transform: rotate(-13deg);
+}
+
+.cat-star-line-2 {
+    left: 21%;
+    top: 36px;
+    width: 104px;
+    transform: rotate(9deg);
+    animation-delay: -3s;
+}
+
+.cat-star-line-3 {
+    left: 52%;
+    top: 78px;
+    width: 136px;
+    transform: rotate(-7deg);
+    animation-delay: -6s;
+}
+
+.cat-star-line-4 {
+    left: 76%;
+    top: 48px;
+    width: 118px;
+    transform: rotate(12deg);
+    animation-delay: -1.5s;
+}
+
+.cat-star-line-5 {
+    left: 88%;
+    top: 70px;
+    width: 96px;
+    transform: rotate(-9deg);
+    animation-delay: -4.6s;
+}
+
+/* 线段一会儿亮一会儿暗，像有人在慢慢拉亮它
+   The line brightens and dims, as if somebody were slowly pulling it
+   alight. */
+@keyframes mxStarLine {
+    0%,
+    100% {
+        opacity: 0.25;
+    }
+    50% {
+        opacity: 0.85;
+    }
+}
+
+/* 星图上的点 */
+.cat-star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(42, 127, 212, 0.9);
+    box-shadow: 0 0 9px rgba(42, 127, 212, 0.65);
+    /* 每颗星有自己的节奏，一颗颗亮起来
+       Every star has its own beat, so they light up one after another. */
+    animation: mxStarTwinkle 5.5s ease-in-out infinite;
+}
+
+.cat-star-1 {
+    left: 6%;
+    top: 62px;
+    width: 4px;
+    height: 4px;
+}
+
+.cat-star-2 {
+    left: 12%;
+    top: 52px;
+    animation-delay: -1.1s;
+}
+
+.cat-star-3 {
+    left: 21%;
+    top: 36px;
+    width: 4px;
+    height: 4px;
+    animation-delay: -2.4s;
+}
+
+.cat-star-4 {
+    left: 33%;
+    top: 48px;
+    animation-delay: -3.6s;
+}
+
+.cat-star-5 {
+    left: 52%;
+    top: 78px;
+    width: 5px;
+    height: 5px;
+    animation-delay: -4.2s;
+}
+
+.cat-star-6 {
+    left: 67%;
+    top: 66px;
+    animation-delay: -0.8s;
+}
+
+.cat-star-7 {
+    left: 79%;
+    top: 40px;
+    width: 5px;
+    height: 5px;
+    animation-delay: -2.9s;
+}
+
+.cat-star-8 {
+    left: 88%;
+    top: 70px;
+    animation-delay: -5.1s;
+}
+
+.cat-star-9 {
+    left: 94%;
+    top: 52px;
+    width: 4px;
+    height: 4px;
+    animation-delay: -3.3s;
+}
+
+/* 星一颗一颗地亮，亮一下又暗下去
+   The stars light up one by one and then dim again. */
+@keyframes mxStarTwinkle {
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: scale(0.85);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.25);
+    }
+}
+
+/* ---- 面板里浮动的光点 ---- */
+/* The lights drifting inside the panel */
+/* 六个小光点，各有各的位置和快慢，
+   慢慢往上飘，飘到顶就淡出去。
+   Six small lights, each with its own place and its own pace. They
+   drift upwards and fade out as they reach the top. */
+.cat-shelf-mote {
+    position: absolute;
+    z-index: 0;
+    /* 光点稍微大一点，在面板上才看得清
+       The light is a little larger, so it can be made out on the panel. */
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+    /* 光点本身带一点暖色，和架子上木板的颜色呼应
+       The light carries a little warmth, to echo the wood of the board. */
+    background: radial-gradient(
+        circle,
+        rgba(255, 226, 168, 1) 0%,
+        rgba(245, 190, 90, 0.7) 38%,
+        rgba(245, 166, 35, 0.25) 62%,
+        rgba(245, 166, 35, 0) 78%
+    );
+    box-shadow: 0 0 16px rgba(245, 166, 35, 0.65);
+    animation: mxShelfMote 13s ease-in-out infinite;
+}
+
+.cat-shelf-mote-1 {
+    left: 8%;
+    bottom: 52%;
+    animation-duration: 15s;
+}
+
+.cat-shelf-mote-2 {
+    left: 24%;
+    bottom: 58%;
+    width: 4px;
+    height: 4px;
+    animation-duration: 19s;
+    animation-delay: -4s;
+}
+
+.cat-shelf-mote-3 {
+    left: 46%;
+    bottom: 62%;
+    width: 6px;
+    height: 6px;
+    animation-duration: 17s;
+    animation-delay: -9s;
+}
+
+.cat-shelf-mote-4 {
+    left: 66%;
+    bottom: 55%;
+    width: 4px;
+    height: 4px;
+    animation-duration: 21s;
+    animation-delay: -13s;
+}
+
+.cat-shelf-mote-5 {
+    left: 82%;
+    bottom: 60%;
+    animation-duration: 16s;
+    animation-delay: -6s;
+}
+
+.cat-shelf-mote-6 {
+    left: 92%;
+    bottom: 66%;
+    width: 3px;
+    height: 3px;
+    animation-duration: 23s;
+    animation-delay: -17s;
+}
+
+/* 光点往上飘，飘到顶就淡出去，再从底下重新出来
+   The light drifts up, fades out at the top, and comes back at the
+   bottom to do it again. */
+@keyframes mxShelfMote {
+    0% {
+        transform: translateY(0) scale(0.7);
+        opacity: 0;
+    }
+    18% {
+        opacity: 0.95;
+    }
+    82% {
+        opacity: 0.8;
+    }
+    100% {
+        /* 往上飘的高度刚好到面板的上沿，
+           光点不会飘出面板外面去。
+           It rises exactly as far as the top of the panel, so a light
+           never drifts out of the panel. */
+        transform: translateY(-150px) scale(1.2);
+        opacity: 0;
+    }
+}
+
+/* ---- 面板里划过的流星 ---- */
+/* The shooting stars crossing the panel */
+/* 三道流星，斜着从左下往右上划，划过去就没了。
+   每一道的快慢和等待时间都不一样，
+   所以不会一起出现，看着像是偶尔才有一颗。
+   Three shooting stars cross at an angle from the lower left to the
+   upper right, and they are gone when they have passed. Each one has
+   its own pace and its own wait, so they never appear together and it
+   looks as if one turns up only now and then. */
+.cat-shelf-shooting {
+    position: absolute;
+    /* 起点在面板左下角外面一点，斜着划到右上角外面
+       The start is a little outside the lower left corner, and it
+       crosses to a little outside the upper right one. */
+    bottom: -30px;
+    left: -90px;
+    z-index: 0;
+    width: 96px;
+    height: 2px;
+    pointer-events: none;
+    border-radius: 2px;
+    /* 尾巴那头淡掉，头那头亮一点
+       The tail fades out and the head is a little brighter. */
+    background: linear-gradient(
+        to right,
+        rgba(245, 166, 35, 0) 0%,
+        rgba(245, 166, 35, 0.35) 45%,
+        rgba(255, 214, 130, 0.95) 100%
+    );
+    box-shadow: 0 0 10px rgba(245, 166, 35, 0.55);
+    transform: rotate(-22deg);
+    opacity: 0;
+    animation: mxShelfShooting 11s ease-in-out infinite;
+}
+
+.cat-shelf-shooting-2 {
+    bottom: 22%;
+    left: -110px;
+    width: 72px;
+    height: 2px;
+    animation-duration: 15s;
+    animation-delay: -6s;
+    /* 第二道偏冷，跟第一道暖的拉开一点差别
+       The second one is a little cooler, to set it apart from the warm
+       first one. */
+    background: linear-gradient(
+        to right,
+        rgba(42, 127, 212, 0) 0%,
+        rgba(42, 127, 212, 0.30) 45%,
+        rgba(150, 205, 255, 0.95) 100%
+    );
+    box-shadow: 0 0 10px rgba(42, 127, 212, 0.5);
+}
+
+.cat-shelf-shooting-3 {
+    bottom: 52%;
+    left: -80px;
+    width: 110px;
+    height: 2px;
+    animation-duration: 17s;
+    animation-delay: -11s;
+}
+
+/* 流星：先等一会儿，再斜着划过去，划到头就没了
+   The shooting star waits a while, then crosses at an angle and is
+   gone once it has passed. */
+@keyframes mxShelfShooting {
+    0% {
+        transform: translateX(0) translateY(0) rotate(-22deg);
+        opacity: 0;
+    }
+    4% {
+        opacity: 1;
+    }
+    22% {
+        /* 划过整个面板，从左下角到右上角。
+           斜着走二十二度，所以往上走的距离是往右走的四成。
+           It crosses the whole panel, from the lower left to the upper
+           right. It runs at twenty-two degrees, so it climbs about four
+           tenths as far as it travels across. */
+        transform: translateX(980px) translateY(-396px) rotate(-22deg);
+        opacity: 0;
+    }
+    100% {
+        transform: translateX(980px) translateY(-396px) rotate(-22deg);
+        opacity: 0;
+    }
 }
 
 /* ---- 书架本身 ---- */

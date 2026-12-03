@@ -708,7 +708,14 @@ function initMotionConveyor() {
         return;
     }
 
-    var buttons = shelf.parentNode.querySelectorAll(".filter-btn");
+    /* 筛选按钮原来跟架子是兄弟，现在架子外面多了一层边框面板，
+       所以按钮不再是架子的邻居了。改成从整页里找，
+       这样外面套几层都不影响。
+       The filter buttons used to be next to the shelf, but now the shelf
+       sits inside a framed panel, so they are no longer its neighbours.
+       They are looked for across the page instead, so however many
+       layers are wrapped around the shelf it still works. */
+    var buttons = document.querySelectorAll(".filter-btn");
 
     if (buttons.length === 0) {
         return;
