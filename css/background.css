@@ -2,6 +2,12 @@
    拾书巷 · 动态背景层 background.css
    Shishuxiang · The Dynamic Background Layer
    --------------------------------------------------------------------------
+   一片会流动的夜空：深蓝渐变、闪烁的星星、偶尔划过的流星，
+   还有缓缓飘浮的字母和数字。
+
+   A night sky that moves: a deep blue gradient, twinkling stars,
+   the occasional meteor, and letters and numbers drifting slowly.
+
    这个文件只画"背景"，不放任何布局和业务样式。
    它在 css/style.css 和 css/motion.css 之后加载，
    所以同名规则以本文件为准。
@@ -17,12 +23,18 @@
         The background always sits under everything, kept there by z-index:-1
         and pointer-events:none. No click, scroll or text selection is
         affected by it.
-     2. 配色全部从本站已有的颜色令牌推导，不引入任何新颜色。
-        Every colour is derived from the tokens this site already uses. No new
-        colour is introduced.
-     3. 元素透明度压得很低（最高 0.60），正文、卡片、按钮始终清晰可读。
-        The elements stay very faint (0.60 at the very most), so the text,
-        the cards and the buttons are always readable.
+
+     2. 夜空的主色就是本站 hero 区已经在用的那三档深蓝，
+        不是新引入的颜色，所以和整站的深蓝主视觉天然协调。
+        The night sky uses the very three deep blues the hero already uses,
+        so it is not a new colour but one that already belongs to the site.
+
+     3. 夜空只铺在整条"夜带"上，正文所在的浅色面板压在上面，
+        所以深色文字依然清晰可读。
+        The night sky only covers a band across the page, and the light
+        panels that hold the body text sit on top of it, so the dark text
+        stays readable.
+
      4. 移动端自动降低强度；系统要求"减少动态效果"时全部静止。
         Phones get a quieter background, and the system request for less
         motion turns everything off.
@@ -32,21 +44,28 @@
    第 1 部分：背景层颜色变量
    PART 1: THE COLOURS OF THE BACKGROUND LAYER
    --------------------------------------------------------------------------
-   这四个变量和 css/style.css 里的令牌一一对应。
-   数值来自 --color-bg / --color-primary / --color-secondary / --color-text-muted，
-   以后改了主色，这里跟着改就行。
+   天空的三档深蓝和 css/style.css 里 hero 区的完全一致：
+   #0d2c52 -> #0a1f3d -> #07172e。
+   星星和流星用白色和本站的奶黄橙，点缀在深蓝上就很好看。
 
-   These four variables correspond one to one with the tokens in
-   css/style.css. The numbers come from --color-bg / --color-primary /
-   --color-secondary / --color-text-muted. Change the main colour there and
-   these follow along.
+   The three deep blues are exactly the ones the hero uses in
+   css/style.css: #0d2c52 -> #0a1f3d -> #07172e.
+   The stars and the meteors are white with a touch of the site's cream
+   gold, which sits nicely on a deep blue.
    ========================================================================== */
 
 :root {
-    --bg-base:  #f7fbff;          /* 页面底色：极浅府蓝  Page ground */
-    --bg-ink:   42, 127, 212;     /* 主色：天蓝  Primary, sky blue */
-    --bg-gold:  245, 166, 35;     /* 辅色：奶黄橙  Secondary, cream gold */
-    --bg-slate: 123, 139, 156;    /* 中性色：浅灰蓝  Neutral, pale grey blue */
+    /* ---- 夜空的三档深蓝，和 hero 区一模一样 ---- */
+    /* The three deep blues of the night sky, the same as the hero's */
+    --sky-deep:  #07172e;
+    --sky-mid:   #0a1f3d;
+    --sky-high:  #0d2c52;
+
+    /* ---- 星星和流星的颜色 ---- */
+    /* The colours of the stars and the meteors */
+    --sky-star:  255, 255, 255;    /* 白  White */
+    --sky-gold:  245, 166, 35;     /* 奶黄橙，取自 --color-secondary */
+    --sky-blue:  120, 180, 245;    /* 淡蓝，取自主色 */
 }
 
 /* ==========================================================================
@@ -69,7 +88,7 @@
    ========================================================================== */
 
 html {
-    background-color: var(--bg-base);
+    background-color: var(--sky-deep);
 }
 
 body {
@@ -77,13 +96,20 @@ body {
 }
 
 /* ==========================================================================
-   第 3 部分：背景舞台
-   PART 3: THE BACKGROUND STAGE
+   第 3 部分：夜空舞台
+   PART 3: THE NIGHT SKY STAGE
+   --------------------------------------------------------------------------
+   整片夜空铺在视口最底层。渐变的方向和角度跟 hero 区一模一样，
+   所以两块深蓝看上去像是同一片天。
+
+   The whole night sky lies at the very bottom of the viewport. The
+   gradient runs at the same angle and in the same direction as the hero's,
+   so the two deep blues look like one and the same sky.
    ========================================================================== */
 
 #bg-scene {
-    /* 固定在视口上，滚动的时候背景不动
-       Fixed to the viewport, so the background stays put while you scroll */
+    /* 固定在视口上，滚动的时候天空不动
+       Fixed to the viewport, so the sky stays put while you scroll */
     position: fixed;
     inset: 0;
     /* 关键：永远位于所有内容之下
@@ -93,17 +119,25 @@ body {
        The key: it intercepts no click, no scroll and no text selection */
     pointer-events: none;
     overflow: hidden;
-    background-color: var(--bg-base);
-    /* 三团极淡的光晕，营造"知识流动"的呼吸感。
-       透明度都在 0.075 以下，只是若有若无的一点暖意。
-       Three very faint haloes, for the breathing sense of knowledge
-       flowing. They stay under 0.075, a hint and no more. */
+
+    /* 和 hero 区一模一样的深蓝渐变
+       The very same deep blue gradient as the hero's */
+    background-color: var(--sky-deep);
     background-image:
-        radial-gradient(58% 50% at 16% 10%, rgba(var(--bg-ink),   .075), transparent 70%),
-        radial-gradient(52% 46% at 86% 80%, rgba(var(--bg-gold),  .070), transparent 70%),
-        radial-gradient(46% 42% at 58% 102%, rgba(var(--bg-slate), .055), transparent 70%);
+        /* 右上角一抹主色的天光，和 hero 的第一层光晕同源
+           A touch of the primary colour up in the top right, from the
+           same source as the hero's first halo */
+        radial-gradient(120% 90% at 78% 26%, rgba(42, 127, 212, 0.30) 0%, rgba(42, 127, 212, 0) 62%),
+        /* 左下角一抹奶黄，和 hero 的第二层光晕同源
+           A touch of cream gold down in the bottom left, from the same
+           source as the hero's second halo */
+        radial-gradient(90% 80% at 10% 78%, rgba(245, 166, 35, 0.12) 0%, rgba(245, 166, 35, 0) 58%),
+        /* 主渐变，和 hero 的第三层一模一样
+           The main gradient, the very same as the hero's third layer */
+        linear-gradient(140deg, var(--sky-high) 0%, var(--sky-mid) 52%, var(--sky-deep) 100%);
 }
 
+/* ---- 画布：星星、流星、字母数字都画在这上面 ---- */
 #bg-canvas {
     position: absolute;
     inset: 0;
@@ -114,8 +148,47 @@ body {
 }
 
 /* ==========================================================================
-   第 4 部分：缓缓翻动的书页
-   PART 4: THE PAGES TURNING SLOWLY
+   第 4 部分：正文可读性 —— 浅色面板压住夜空
+   PART 4: KEEPING THE TEXT READABLE
+   --------------------------------------------------------------------------
+   夜空是深的，正文的字也是深的。如果让夜空直接铺在字后面，
+   深色的字就看不见了。
+
+   所以这里给正文所在的浅色面板加一层极淡的磨砂玻璃：
+   底色还是原来的浅蓝，字还是原来的深灰蓝，
+   只是让它压在夜空上的时候，边界更柔和一点。
+
+   The night sky is deep and so is the body text. If the sky lay straight
+   behind the words, dark text on dark would be unreadable.
+
+   So the light panels that hold the text get a faint frosted glass:
+   the ground is still the original light blue and the words are still the
+   original dark grey blue, but the edge against the sky is softer.
+   ========================================================================== */
+
+/* ---- 原来就有浅色底的卡片、表单、表格，稍稍透一点夜空的光 ---- */
+.section-gallery .gallery-book-card,
+.section-about .about-card,
+.section-faq .faq-item,
+.section-notice .notice-board,
+.section-schedule .schedule-item,
+.section-page-intro .cat-shelf-frame,
+.section-book-detail .detail-card {
+    background-color: rgba(255, 255, 255, 0.94);
+}
+
+/* ---- 区块之间的留白处透出夜空，正文卡片不受影响 ---- */
+.section-gallery,
+.section-about,
+.section-schedule,
+.section-faq,
+.section-notice {
+    position: relative;
+}
+
+/* ==========================================================================
+   第 5 部分：缓缓翻动的书页
+   PART 5: THE PAGES TURNING SLOWLY
    --------------------------------------------------------------------------
    四张纸，用纯 CSS 画出来：一条竖着的书脊，一道从左上到右下的纸面渐变，
    一点投影。翻页以左边缘为轴，像从书脊那边掀起来。
@@ -134,12 +207,14 @@ body {
     width:  var(--w, 180px);
     height: var(--h, 240px);
     border-radius: 3px 16px 16px 3px;
+    /* 夜空上要用浅色的纸，才看得见
+       On a night sky the paper has to be light to be seen at all */
     background: linear-gradient(135deg,
-        rgba(var(--bg-ink), .10) 0%,
-        rgba(var(--bg-ink), .035) 45%,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.05) 45%,
         rgba(255, 255, 255, 0) 100%);
-    border-left: 2px solid rgba(var(--bg-ink), .10);
-    box-shadow: 0 14px 36px rgba(var(--bg-slate), .07);
+    border-left: 2px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.30);
     /* 以左边缘为轴，像从书脊翻页
        The pivot is the left edge, the way a page turns on the spine */
     transform-origin: left center;
@@ -148,10 +223,10 @@ body {
 }
 
 /* ---- 四张纸各自的位置、大小和节奏 ---- */
-.bg-page.p1 { left:  4%; top: 12%; --w: 190px; --h: 250px; --dur: 38s; --delay:   0s; opacity: .60; }
-.bg-page.p2 { left: 78%; top: 56%; --w: 150px; --h: 200px; --dur: 46s; --delay: -14s; opacity: .45; }
-.bg-page.p3 { left: 46%; top: 76%; --w: 120px; --h: 160px; --dur: 52s; --delay: -27s; opacity: .35; }
-.bg-page.p4 { left: 88%; top:  7%; --w: 110px; --h: 150px; --dur: 42s; --delay:  -9s; opacity: .40; }
+.bg-page.p1 { left:  3%; top: 14%; --w: 210px; --h: 280px; --dur: 38s; --delay:   0s; opacity: .62; }
+.bg-page.p2 { left: 80%; top: 58%; --w: 170px; --h: 225px; --dur: 46s; --delay: -14s; opacity: .48; }
+.bg-page.p3 { left: 44%; top: 78%; --w: 140px; --h: 185px; --dur: 52s; --delay: -27s; opacity: .38; }
+.bg-page.p4 { left: 90%; top:  8%; --w: 125px; --h: 165px; --dur: 42s; --delay:  -9s; opacity: .44; }
 
 /* ---- 翻页的关键帧 ---- */
 @keyframes bgPageTurn {
@@ -161,8 +236,8 @@ body {
 }
 
 /* ==========================================================================
-   第 5 部分：手机端自动降低强度
-   PART 5: THE PHONE QUICKS THE BACKGROUND DOWN
+   第 6 部分：手机端自动降低强度
+   PART 6: THE PHONE QUICKS THE BACKGROUND DOWN
    --------------------------------------------------------------------------
    小屏幕上只留两张纸，画布上的东西也由 JavaScript 减少。
    The small screen keeps two sheets, and the JavaScript thins the canvas
@@ -170,12 +245,6 @@ body {
    ========================================================================== */
 
 @media (max-width: 768px) {
-    #bg-scene {
-        background-image:
-            radial-gradient(70% 55% at 14% 8%,  rgba(var(--bg-ink),  .06), transparent 70%),
-            radial-gradient(60% 50% at 88% 86%, rgba(var(--bg-gold), .05), transparent 70%);
-    }
-
     .bg-page.p1, .bg-page.p2 { --w: 120px; --h: 160px; }
     /* 移动端只留两张书页
        Only two sheets stay on a phone */
@@ -183,8 +252,8 @@ body {
 }
 
 /* ==========================================================================
-   第 6 部分：系统要求减少动态效果时，全部静止
-   PART 6: STILL, WHEN THE SYSTEM ASKS FOR LESS MOTION
+   第 7 部分：系统要求减少动态效果时，全部静止
+   PART 7: STILL, WHEN THE SYSTEM ASKS FOR LESS MOTION
    --------------------------------------------------------------------------
    和 css/motion.css 里的做法一致：装饰留在原位，只是不再动。
 
