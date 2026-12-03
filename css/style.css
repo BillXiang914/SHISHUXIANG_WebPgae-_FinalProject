@@ -3577,10 +3577,13 @@ h3 .en-text {
    it was, so a shooting star turns up more often. */
 .cat-shelf-shooting {
     position: absolute;
-    /* 起点在面板左下角外面一点，斜着划到右上角外面
+    /* 起点在面板左下角外面一点，斜着划到右上角外面。
+       书占了下半截，所以起点抬到书上方的空白里。
        The start is a little outside the lower left corner, and it
-       crosses to a little outside the upper right one. */
-    bottom: -30px;
+       crosses to a little outside the upper right one. The books take
+       the lower half, so the start is raised into the empty space above
+       them. */
+    bottom: 42%;
     left: -90px;
     z-index: 0;
     width: 96px;
@@ -3602,7 +3605,13 @@ h3 .en-text {
 }
 
 .cat-shelf-shooting-2 {
-    bottom: 22%;
+    /* 书变高以后下半截被挡住了，
+       所以起点抬到书上方的空白里，
+       流星才看得见。
+       Now that the books are taller the lower half is hidden behind them,
+       so the start is raised into the empty space above the books, and
+       the shooting star can be seen. */
+    bottom: 62%;
     left: -110px;
     width: 72px;
     height: 2px;
@@ -3621,7 +3630,7 @@ h3 .en-text {
 }
 
 .cat-shelf-shooting-3 {
-    bottom: 52%;
+    bottom: 74%;
     left: -80px;
     width: 110px;
     height: 2px;
@@ -3632,7 +3641,7 @@ h3 .en-text {
 /* 第四道：短短的，走得快，暖白里带一点粉
    The fourth one: short, quick, a warm white with a little pink in it. */
 .cat-shelf-shooting-4 {
-    bottom: 34%;
+    bottom: 48%;
     left: -120px;
     width: 64px;
     height: 2px;
@@ -3661,14 +3670,18 @@ h3 .en-text {
     22% {
         /* 划过整个面板，从左下角到右上角。
            斜着走二十二度，所以往上走的距离是往右走的四成。
+           书变高以后，下半截被书挡住了，
+           所以流星抬得更高一点，划过的是书上方的空白。
            It crosses the whole panel, from the lower left to the upper
            right. It runs at twenty-two degrees, so it climbs about four
-           tenths as far as it travels across. */
-        transform: translateX(980px) translateY(-396px) rotate(-22deg);
+           tenths as far as it travels across. Now that the books are
+           taller the lower half is hidden behind them, so the shooting
+           star climbs higher and crosses the empty space above. */
+        transform: translateX(980px) translateY(-470px) rotate(-22deg);
         opacity: 0;
     }
     100% {
-        transform: translateX(980px) translateY(-396px) rotate(-22deg);
+        transform: translateX(980px) translateY(-470px) rotate(-22deg);
         opacity: 0;
     }
 }

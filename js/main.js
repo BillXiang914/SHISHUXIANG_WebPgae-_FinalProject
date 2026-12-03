@@ -1576,8 +1576,17 @@ function initCatalogueShelf() {
        间距 GAP 是两本书之间留的空隙，固定不变，
        这样一排书看起来是等距的。
        GAP is the space between two books. It does not change, so the row
-       reads as evenly spaced. */
-    var BOOK_HEIGHT = 232;
+       reads as evenly spaced.
+
+       书的高度要占满边框下半截，
+       剩下的那半截空出来给粒子和流星。
+       边框里高 467 像素，书高 300 像素，
+       正好占了一半多，下半截满满当当。
+       The height of a book fills the lower half of the frame. What is left
+       of the upper half is given over to the particles and the shooting
+       stars. The frame is 467 pixels tall and a book is 300, so the books
+       take a little more than half of it and the lower part is full. */
+    var BOOK_HEIGHT = 300;
     var BOOK_RATIO = 0.82;
     /* 间隙收小一点，让书挨得更紧，看着像真的摆在架子上。
        传送带上一排书才不会稀稀拉拉。
@@ -1665,7 +1674,23 @@ function initCatalogueShelf() {
             return 1;
         }
 
-        return room / fullWidth;
+        var scale = room / fullWidth;
+
+        /* 缩得太小就不好看了。
+           书至少要留在这个高度以上，
+           再窄的屏幕就宁可让书摆得开一点、边上溢出一点，
+           也不能把书缩成小小的一叠。
+           Shrinking them too far does not look good either. A book keeps at
+           least this height; on a narrower screen the row is allowed to
+           reach past the edge rather than the books shrinking down to
+           little things. */
+        var MIN_HEIGHT = 248;
+
+        if (BOOK_HEIGHT * scale < MIN_HEIGHT) {
+            scale = MIN_HEIGHT / BOOK_HEIGHT;
+        }
+
+        return scale;
     }
 
     /* 每本书属于哪一类，从页面上已有的分组里读出来，
