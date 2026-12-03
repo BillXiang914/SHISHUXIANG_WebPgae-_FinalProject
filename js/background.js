@@ -337,6 +337,135 @@
     }
 
     /* ==========================================================================
+       第 6 部分之二：像雨一样往下落的书页
+       PART 6B: THE PAGES FALLING LIKE RAIN
+       --------------------------------------------------------------------------
+       原来 hero 里那种"书页像雨一样往下落"的效果很好看，
+       但是它只在那一个区块里。
+
+       这里把同样的感觉搬到整片夜空上：一张张小小的书页，
+       从上面慢慢飘下来，落到下面就重新从上面开始。
+       每张的快慢、摇摆、翻转都不一样，所以看着像雨而不是像网格。
+
+       画在 canvas 上，不用真的 HTML 元素，所以很轻。
+       而且现在背景里也有星星、有流星、有书页，
+       一整片夜空就完整了。
+
+       The falling pages in the hero look good, but they only live in that
+       one block. Here the same feeling is brought over to the whole night
+       sky: little sheets of paper drifting down, and when one goes off
+       the bottom it starts again at the top. Each one has its own speed,
+       sway and turn, so it reads as rain and not as a grid.
+
+       They are drawn on the canvas rather than as real HTML elements, so
+       they cost very little. And now the sky has stars, meteors and pages
+       in it, and the whole night sky is complete.
+       ========================================================================== */
+
+    function newRain() {
+        /* 每张纸的大小：小小的，看得清但不会抢戏
+           The size of each sheet: small enough to read, not enough to
+           take over */
+        var w = between(9, 22);
+
+        return {
+            x: Math.random() * (W + 120) - 60,
+            y: Math.random() * (H + 200) - 200,
+            w: w,
+            h: w * between(1.18, 1.42),
+            /* 飘落速度：慢，才是"雨"不是"雪崩"
+               The falling speed: slow, so it reads as rain and not as an
+               avalanche */
+            vy: between(13, 34),
+            /* 左右摇摆
+               The sway to either side */
+            swayAmp: between(8, 26),
+            swaySpeed: between(0.16, 0.42),
+            phase: Math.random() * Math.PI * 2,
+            /* 自转角度和翻滚速度
+               The angle it is turned at, and how fast it tumbles */
+            spin: between(-0.22, 0.22),
+            tumble: between(-0.5, 0.5),
+            angle: Math.random() * Math.PI * 2,
+            /* 透明度：很低，是背景，不是主角
+               The opacity: very low, it is background and not the main
+               act */
+            alpha: between(0.10, 0.30),
+            /* 颜色：奶黄的多一点，像书页被灯光照着
+               The colour: a little more cream gold, like a page lit by
+               a lamp */
+            color: Math.random() < 0.34 ? COL.gold : COL.star,
+            /* 有几成带卷边
+               How many have a turned-up corner */
+            curl: Math.random() < 0.5
+        };
+    }
+
+    /* ---- 画一张飘落的纸 ---- */
+    /* ---- Draw one falling sheet ---- */
+    function drawRain(p) {
+        var sway = Math.sin(time * p.swaySpeed + p.phase) * p.swayAmp;
+
+        ctx.save();
+        ctx.translate(p.x + sway, p.y);
+
+        /* 翻滚：把纸按纵轴转一下，看起来才像纸在翻。
+           老的浏览器可能没有 transform()，那就用 translate 加 scale 代替，
+           没有也不会把整个动画弄坏。
+           The tumble: turn the sheet on its vertical axis, so it looks
+           like paper turning over. Older browsers may not have
+           transform(), so a translate and a scale stand in, and if even
+           that is missing the animation still runs. */
+        var cosA = Math.cos(p.angle);
+
+        if (typeof ctx.transform === "function") {
+            ctx.transform(cosA, 0, p.spin, 1, 0, 0);
+        } else {
+            ctx.scale(cosA > 0 ? cosA : 0.1, 1);
+        }
+
+        var a = p.alpha;
+
+        /* ---- 纸面 ---- */
+        ctx.fillStyle = "rgba(" + p.color + "," + (a * 0.30).toFixed(3) + ")";
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+
+        /* ---- 左边的一条装订线，纸才认得出来 ---- */
+        /* The binding line down the left, so it reads as a sheet */
+        ctx.fillStyle = "rgba(" + p.color + "," + (a * 0.95).toFixed(3) + ")";
+        ctx.fillRect(-p.w / 2, -p.h / 2, Math.max(1, p.w * 0.10), p.h);
+
+        /* ---- 纸上的几行淡淡的字 ---- */
+        /* A few faint lines of text on the paper */
+        ctx.fillStyle = "rgba(" + p.color + "," + (a * 0.55).toFixed(3) + ")";
+
+        var rows = 3;
+
+        for (var r = 1; r <= rows; r++) {
+            var ly = -p.h / 2 + (p.h / (rows + 1)) * r;
+            var lw = p.w * (r === rows ? 0.40 : 0.66);
+
+            ctx.fillRect(-p.w / 2 + p.w * 0.22, ly, lw, Math.max(0.6, p.h * 0.022));
+        }
+
+        /* ---- 卷边：右下角多一小块 ---- */
+        /* The turned-up corner: a little extra at the bottom right */
+        if (p.curl) {
+            ctx.fillStyle = "rgba(" + p.color + "," + (a * 0.70).toFixed(3) + ")";
+            ctx.fillRect(p.w / 2 - p.w * 0.28, p.h / 2 - p.h * 0.10,
+                p.w * 0.28, p.h * 0.10);
+        }
+
+        /* ---- 纸边：一圈很淡的亮边 ---- */
+        /* The edge of the sheet: a very faint bright line */
+        ctx.strokeStyle = "rgba(" + p.color + "," + (a * 0.65).toFixed(3) + ")";
+        ctx.lineWidth = 0.7;
+        ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+
+        ctx.restore();
+    }
+
+    /* ==========================================================================
        第 7 部分：画出那些东西
        PART 7: BUILDING THE SCENE
        ========================================================================== */
@@ -344,6 +473,7 @@
     var stars = [];
     var words = [];
     var meteors = [];
+    var rain = [];
 
     var W = 0;
     var H = 0;
@@ -376,6 +506,16 @@
 
         for (var w = 0; w < wordCount; w++) {
             words.push(newWord(true));
+        }
+
+        /* ---- 像雨一样飘落的书页 ---- */
+        /* The pages falling like rain */
+        var rainCount = Math.max(8, Math.round(22 * factor));
+
+        rain = [];
+
+        for (var r = 0; r < rainCount; r++) {
+            rain.push(newRain());
         }
 
         /* ---- 流星：一次只放几颗在飞 ---- */
@@ -516,6 +656,12 @@
             ctx.fill();
         }
 
+        /* ---- 像雨一样飘落的书页 ---- */
+        /* The pages falling like rain */
+        for (var rn = 0; rn < rain.length; rn++) {
+            drawRain(rain[rn]);
+        }
+
         /* ---- 漂浮的字母和数字 ---- */
         /* The floating letters and numbers */
         for (var w = 0; w < words.length; w++) {
@@ -575,6 +721,21 @@
                 word.y = H + 60;
                 word.x = Math.random() * W;
                 word.text = Math.random() < 0.16 ? pick(RARE_GLYPHS) : pick(GLYPHS);
+            }
+        }
+
+        /* ---- 飘落的书页：慢慢往下掉，掉出画面就从上面回来 ---- */
+        /* The falling pages: they drift down, and come back from the top
+           once they have left the screen */
+        for (var rn = 0; rn < rain.length; rn++) {
+            var page = rain[rn];
+
+            page.y += page.vy * dt;
+            page.angle += page.tumble * dt;
+
+            if (page.y > H + 40) {
+                page.y = -page.h - 40;
+                page.x = Math.random() * (W + 120) - 60;
             }
         }
 
@@ -641,7 +802,17 @@
             step(dt);
         }
 
-        drawScene(dt);
+        /* 画的时候万一出了错，就安静地停下这一帧，
+           不能让一个错误把整个动画弄死，页面还在就行。
+           If something goes wrong while drawing, quietly skip this frame.
+           One error must never kill the whole animation, the page has to
+           carry on. */
+        try {
+            drawScene(dt);
+        } catch (err) {
+            stop();
+            return;
+        }
 
         if (!reduceMotion) {
             rafId = window.requestAnimationFrame(frame);
@@ -709,6 +880,19 @@
            Draw one still picture, and then nothing moves any more */
         drawScene(0);
     } else {
+        /* 先画一帧。
+           浏览器在标签页看不见的时候不会执行 requestAnimationFrame，
+           所以如果是在后台打开的页面，一开始会是空的。
+           先画一帧，页面一打开就有星星和书页，不会闪一下空白。
+           动画本身还是要等标签页可见了才会动。
+
+           Draw one frame first. A browser does not run requestAnimationFrame
+           while the tab is hidden, so a page opened in the background would
+           start out empty. One frame up front means the stars and the pages
+           are there the moment the page opens, with no flash of empty sky.
+           The animation itself still waits until the tab is visible. */
+        drawScene(0);
+
         start();
     }
 })();
