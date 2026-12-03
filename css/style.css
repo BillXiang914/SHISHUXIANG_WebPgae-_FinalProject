@@ -744,11 +744,22 @@ hr {
 .book-grid {
     /* display:grid 开启网格布局  Turns on Grid layout */
     display: grid;
-    /* repeat(4,1fr) 表示四列，每列宽度相等（fr 是剩余空间的占比）  */
-    /* repeat(4,1fr) means four equal columns; fr is a share of the leftover space */
-    grid-template-columns: repeat(4, 1fr);
+    /* repeat(5,1fr) 表示五列，每列宽度相等（fr 是剩余空间的占比）  */
+    /* repeat(5,1fr) means five equal columns; fr is a share of the leftover space */
+    /* 每一类最多的书是五本，五列刚好让它们排在一行，
+       不用再有一本掉到第二行去。
+       The largest group holds five books, and five columns put them all
+       on one row, so none of them drops down to a second row. */
+    grid-template-columns: repeat(5, 1fr);
     /* gap 是单元格之间的间距  The gap between the cells */
-    gap: 20px;
+    gap: 16px;
+    /* 所有卡片一样高。书名有的一行有的两行，
+       不锁高度的话卡片就会一高一低。
+       Every card is the same height. Some titles take one line and some
+       take two, and without a fixed height the cards would be of
+       different heights. */
+    grid-auto-rows: 1fr;
+    align-items: stretch;
 }
 
 /* 单张书卡片  |  A single book card in the grid */
@@ -759,6 +770,14 @@ hr {
     box-shadow: var(--shadow-card);
     overflow: hidden;
     transition: box-shadow 0.3s ease, transform 0.3s ease;
+    /* 卡片撑满格子高度，这样一排卡片齐平
+       The card fills the height of its cell, so a row of them lines up. */
+    height: 100%;
+    /* 里面的内容从上往下排，最后一段贴着底
+       The content inside runs from the top, with the last part resting
+       on the bottom. */
+    display: flex;
+    flex-direction: column;
 }
 
 .book-grid-card:hover {
@@ -771,12 +790,21 @@ hr {
 /* object-fit:contain shows the WHOLE cover - cropping would cut the title off */
 .book-grid-card img {
     width: 100%;
-    height: 260px;
-    padding: 14px;
+    /* 五列排一行以后卡片变窄了，图片跟着矮一点，
+       比例保持好看，封面还是完整显示。
+       With five columns on one row the cards are narrower, so the picture
+       is a little shorter to match. The proportions stay good and the
+       cover is still shown whole. */
+    height: 232px;
+    padding: 12px;
     box-sizing: border-box;               /* padding 算进宽高里  Padding counts inside the box */
     object-fit: contain;                   /* 完整显示，不裁切  Show the whole picture */
     background-color: var(--color-tint);
     transition: transform 0.4s ease;
+    /* 图片不缩也不涨，卡片大小永远一样
+       The picture neither grows nor shrinks, so the card size is always
+       the same. */
+    flex: 0 0 auto;
 }
 
 .book-grid-card:hover img {
@@ -793,6 +821,19 @@ hr {
 .book-grid-card h3 {
     margin-top: 12px;
     margin-bottom: 4px;
+    /* 书名有的排一行，有的排两行。
+       这里给两行的高度固定下来，
+       卡片的高矮才一样。
+       Some titles take one line and some take two. The height for two
+       lines is fixed here, so that the cards are all the same height. */
+    min-height: 56px;
+    /* 名字不占地方了，剩下的空间由下面几行分掉，
+       这样价格那一行永远贴在卡片底下。
+       The title now takes its share, and the lines below share the rest,
+       so the price always rests at the bottom of the card. */
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-start;
 }
 
 /* 作者使用辅助颜色  |  The author line uses the muted colour */
@@ -1714,6 +1755,20 @@ hr {
     /* The Grid catalogue goes down to two columns */
     .book-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ---- 窄一点的桌面和小平板：小于 1080px ---- */
+/* A narrower desktop and a small tablet: below 1080px */
+/* 五列在窄一点的屏幕上会挤在一起，
+   这时候改成三列，卡片还是一样宽，
+   只是书会分成两行，不会挤成一团。
+   Five columns get cramped on a narrower screen, so they go down to
+   three there. The cards are just as wide, the books simply take two
+   rows instead of being squeezed together. */
+@media screen and (max-width: 1080px) {
+    .book-grid {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
@@ -3487,295 +3542,39 @@ h3 .en-text {
     padding: 0 0 6px;
 }
 
-/* ---- 面板上缘的星图 ---- */
-/* The star map along the top of the panel */
-/* 面板上缘有一片很淡的星图，几颗小点用细线连起来。
-   点会一颗颗亮起来，像夜空里的星星在眨眼。
-   选某一类的时候架子上只有几本书，上半部分空得厉害，
-   这片星图正好把那块空白填上。
-   There is a very faint star map along the top of the panel, a few small
-   dots joined by thin lines. The dots light up one after another, like
-   stars winking in the night sky. When one category is picked there are
-   only a few books on the shelf and the upper half is left very empty,
-   and the star map fills that space in. */
-.cat-shelf-constellation {
+/* ---- 面板里画出来的星空 ---- */
+/* The sky drawn inside the panel */
+/* 面板里铺的是一层星尘：很多小点，点与点之间牵着细线，
+   鼠标靠近的时候点会被吸过去一点。
+   这些点全部画在一张画布上，所以想要多少有多少，
+   不会像从前那样只有孤零零的几个光点，空白处显得很空。
+   流星另外用四个元素做，交替出现，比从前密一些。
+   The panel is filled with star dust: many small points, thin lines drawn
+   between them, and the points are drawn a little towards the mouse when
+   it comes near. All of it is drawn on one canvas, so there can be as many
+   points as we like, and the empty space does not look so bare. The
+   shooting stars are four separate elements on top, coming and going more
+   often than before. */
+.cat-shelf-sky {
     position: absolute;
-    top: 46px;
-    left: 0;
-    right: 0;
-    height: 150px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
     pointer-events: none;
-}
-
-/* 星图上的线段 */
-.cat-star-line {
-    position: absolute;
-    height: 1px;
-    transform-origin: left center;
-    /* 线很淡，只是把几点连起来，不要抢眼
-       The line is very faint. It only joins the dots together and should
-       not catch the eye. */
-    background: linear-gradient(
-        to right,
-        rgba(42, 127, 212, 0.45) 0%,
-        rgba(42, 127, 212, 0.18) 100%
-    );
-    animation: mxStarLine 9s ease-in-out infinite;
-}
-
-.cat-star-line-1 {
-    left: 6%;
-    top: 62px;
-    width: 128px;
-    transform: rotate(-13deg);
-}
-
-.cat-star-line-2 {
-    left: 21%;
-    top: 36px;
-    width: 104px;
-    transform: rotate(9deg);
-    animation-delay: -3s;
-}
-
-.cat-star-line-3 {
-    left: 52%;
-    top: 78px;
-    width: 136px;
-    transform: rotate(-7deg);
-    animation-delay: -6s;
-}
-
-.cat-star-line-4 {
-    left: 76%;
-    top: 48px;
-    width: 118px;
-    transform: rotate(12deg);
-    animation-delay: -1.5s;
-}
-
-.cat-star-line-5 {
-    left: 88%;
-    top: 70px;
-    width: 96px;
-    transform: rotate(-9deg);
-    animation-delay: -4.6s;
-}
-
-/* 线段一会儿亮一会儿暗，像有人在慢慢拉亮它
-   The line brightens and dims, as if somebody were slowly pulling it
-   alight. */
-@keyframes mxStarLine {
-    0%,
-    100% {
-        opacity: 0.25;
-    }
-    50% {
-        opacity: 0.85;
-    }
-}
-
-/* 星图上的点 */
-.cat-star {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: rgba(42, 127, 212, 0.9);
-    box-shadow: 0 0 9px rgba(42, 127, 212, 0.65);
-    /* 每颗星有自己的节奏，一颗颗亮起来
-       Every star has its own beat, so they light up one after another. */
-    animation: mxStarTwinkle 5.5s ease-in-out infinite;
-}
-
-.cat-star-1 {
-    left: 6%;
-    top: 62px;
-    width: 4px;
-    height: 4px;
-}
-
-.cat-star-2 {
-    left: 12%;
-    top: 52px;
-    animation-delay: -1.1s;
-}
-
-.cat-star-3 {
-    left: 21%;
-    top: 36px;
-    width: 4px;
-    height: 4px;
-    animation-delay: -2.4s;
-}
-
-.cat-star-4 {
-    left: 33%;
-    top: 48px;
-    animation-delay: -3.6s;
-}
-
-.cat-star-5 {
-    left: 52%;
-    top: 78px;
-    width: 5px;
-    height: 5px;
-    animation-delay: -4.2s;
-}
-
-.cat-star-6 {
-    left: 67%;
-    top: 66px;
-    animation-delay: -0.8s;
-}
-
-.cat-star-7 {
-    left: 79%;
-    top: 40px;
-    width: 5px;
-    height: 5px;
-    animation-delay: -2.9s;
-}
-
-.cat-star-8 {
-    left: 88%;
-    top: 70px;
-    animation-delay: -5.1s;
-}
-
-.cat-star-9 {
-    left: 94%;
-    top: 52px;
-    width: 4px;
-    height: 4px;
-    animation-delay: -3.3s;
-}
-
-/* 星一颗一颗地亮，亮一下又暗下去
-   The stars light up one by one and then dim again. */
-@keyframes mxStarTwinkle {
-    0%,
-    100% {
-        opacity: 0.3;
-        transform: scale(0.85);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1.25);
-    }
-}
-
-/* ---- 面板里浮动的光点 ---- */
-/* The lights drifting inside the panel */
-/* 六个小光点，各有各的位置和快慢，
-   慢慢往上飘，飘到顶就淡出去。
-   Six small lights, each with its own place and its own pace. They
-   drift upwards and fade out as they reach the top. */
-.cat-shelf-mote {
-    position: absolute;
-    z-index: 0;
-    /* 光点稍微大一点，在面板上才看得清
-       The light is a little larger, so it can be made out on the panel. */
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    pointer-events: none;
-    /* 光点本身带一点暖色，和架子上木板的颜色呼应
-       The light carries a little warmth, to echo the wood of the board. */
-    background: radial-gradient(
-        circle,
-        rgba(255, 226, 168, 1) 0%,
-        rgba(245, 190, 90, 0.7) 38%,
-        rgba(245, 166, 35, 0.25) 62%,
-        rgba(245, 166, 35, 0) 78%
-    );
-    box-shadow: 0 0 16px rgba(245, 166, 35, 0.65);
-    animation: mxShelfMote 13s ease-in-out infinite;
-}
-
-.cat-shelf-mote-1 {
-    left: 8%;
-    bottom: 52%;
-    animation-duration: 15s;
-}
-
-.cat-shelf-mote-2 {
-    left: 24%;
-    bottom: 58%;
-    width: 4px;
-    height: 4px;
-    animation-duration: 19s;
-    animation-delay: -4s;
-}
-
-.cat-shelf-mote-3 {
-    left: 46%;
-    bottom: 62%;
-    width: 6px;
-    height: 6px;
-    animation-duration: 17s;
-    animation-delay: -9s;
-}
-
-.cat-shelf-mote-4 {
-    left: 66%;
-    bottom: 55%;
-    width: 4px;
-    height: 4px;
-    animation-duration: 21s;
-    animation-delay: -13s;
-}
-
-.cat-shelf-mote-5 {
-    left: 82%;
-    bottom: 60%;
-    animation-duration: 16s;
-    animation-delay: -6s;
-}
-
-.cat-shelf-mote-6 {
-    left: 92%;
-    bottom: 66%;
-    width: 3px;
-    height: 3px;
-    animation-duration: 23s;
-    animation-delay: -17s;
-}
-
-/* 光点往上飘，飘到顶就淡出去，再从底下重新出来
-   The light drifts up, fades out at the top, and comes back at the
-   bottom to do it again. */
-@keyframes mxShelfMote {
-    0% {
-        transform: translateY(0) scale(0.7);
-        opacity: 0;
-    }
-    18% {
-        opacity: 0.95;
-    }
-    82% {
-        opacity: 0.8;
-    }
-    100% {
-        /* 往上飘的高度刚好到面板的上沿，
-           光点不会飘出面板外面去。
-           It rises exactly as far as the top of the panel, so a light
-           never drifts out of the panel. */
-        transform: translateY(-150px) scale(1.2);
-        opacity: 0;
-    }
 }
 
 /* ---- 面板里划过的流星 ---- */
 /* The shooting stars crossing the panel */
-/* 三道流星，斜着从左下往右上划，划过去就没了。
+/* 四道流星，斜着从左下往右上划，划过去就没了。
    每一道的快慢和等待时间都不一样，
    所以不会一起出现，看着像是偶尔才有一颗。
-   Three shooting stars cross at an angle from the lower left to the
+   等待的时间比从前短了一些，流星出现得更勤快。
+   Four shooting stars cross at an angle from the lower left to the
    upper right, and they are gone when they have passed. Each one has
    its own pace and its own wait, so they never appear together and it
-   looks as if one turns up only now and then. */
+   looks as if one turns up only now and then. The wait is shorter than
+   it was, so a shooting star turns up more often. */
 .cat-shelf-shooting {
     position: absolute;
     /* 起点在面板左下角外面一点，斜着划到右上角外面
@@ -3799,7 +3598,7 @@ h3 .en-text {
     box-shadow: 0 0 10px rgba(245, 166, 35, 0.55);
     transform: rotate(-22deg);
     opacity: 0;
-    animation: mxShelfShooting 11s ease-in-out infinite;
+    animation: mxShelfShooting 8s ease-in-out infinite;
 }
 
 .cat-shelf-shooting-2 {
@@ -3807,8 +3606,8 @@ h3 .en-text {
     left: -110px;
     width: 72px;
     height: 2px;
-    animation-duration: 15s;
-    animation-delay: -6s;
+    animation-duration: 10s;
+    animation-delay: -4s;
     /* 第二道偏冷，跟第一道暖的拉开一点差别
        The second one is a little cooler, to set it apart from the warm
        first one. */
@@ -3826,8 +3625,26 @@ h3 .en-text {
     left: -80px;
     width: 110px;
     height: 2px;
-    animation-duration: 17s;
-    animation-delay: -11s;
+    animation-duration: 12s;
+    animation-delay: -7.5s;
+}
+
+/* 第四道：短短的，走得快，暖白里带一点粉
+   The fourth one: short, quick, a warm white with a little pink in it. */
+.cat-shelf-shooting-4 {
+    bottom: 34%;
+    left: -120px;
+    width: 64px;
+    height: 2px;
+    animation-duration: 7s;
+    animation-delay: -3s;
+    background: linear-gradient(
+        to right,
+        rgba(226, 120, 170, 0) 0%,
+        rgba(226, 120, 170, 0.30) 45%,
+        rgba(255, 226, 240, 0.95) 100%
+    );
+    box-shadow: 0 0 10px rgba(226, 120, 170, 0.45);
 }
 
 /* 流星：先等一会儿，再斜着划过去，划到头就没了

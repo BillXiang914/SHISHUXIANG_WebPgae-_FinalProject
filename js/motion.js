@@ -917,6 +917,360 @@ function initMotionConveyor() {
 }
 
 /* ==========================================================================
+   第 7 部分：书架面板里的星空
+   PART 7: THE SKY INSIDE THE SHELF PANEL
+   --------------------------------------------------------------------------
+   面板里的星星画在一张画布上，不是用一堆标签堆出来的。
+   做法参考的是那种星空画廊：很多小点，点与点之间牵着细线，
+   鼠标靠近的时候点会被吸过去一点。
+
+   The stars inside the panel are drawn on a canvas instead of being built
+   out of a heap of tags. The idea comes from those sky galleries: many
+   small points, thin lines drawn between them, and the points are drawn a
+   little towards the mouse when it comes near.
+
+   流星不在这里画，它另外用四个元素做，交替出现。
+   The shooting stars are not drawn here. They are four separate elements
+   that come and go on their own.
+   ========================================================================== */
+
+function initShelfSky() {
+    var frame = document.getElementById("cat-shelf-frame");
+    var canvas = document.getElementById("cat-shelf-sky");
+
+    if (!frame || !canvas || !canvas.getContext) {
+        return;
+    }
+
+    /* 系统要求减少动效，就画一张静的星空。
+       If the system asks for less motion, a still sky is drawn instead. */
+    if (MOTION_REDUCED) {
+        drawStillSky(canvas, frame);
+        return;
+    }
+
+    var ctx = canvas.getContext("2d");
+    var dots = [];          /* 所有的小点  All the little points */
+    var mouse = { x: null, y: null };   /* 鼠标的位置  Where the mouse is */
+    var running = true;     /* 画面还在不在画  Whether the drawing goes on */
+    var rafId = null;
+
+    /* 点的数量按面板的面积算。
+       面板宽一点、窄一点，星星的疏密看着都一样。
+       The number of points follows the size of the panel, so the stars
+       look just as dense whether the panel is wide or narrow. */
+    var DOTS_PER_PIXEL = 0.13;   /* 每平方像素几个点  Points per square pixel */
+    var MIN_DOTS = 70;           /* 少也要这么多点  At least this many */
+    var MAX_DOTS = 190;          /* 多也不超过这些  And never more than this */
+    var LINK_DISTANCE = 132;     /* 相距这么近才牵线  Only this close draws a line */
+    var MOUSE_RADIUS = 150;      /* 鼠标的影响范围  How far the mouse reaches */
+    var MOUSE_PULL = 0.55;       /* 被吸过去的力气  How hard they are pulled */
+
+    /* 三种颜色，跟面板的蓝调配。
+       Three colours, to go with the blue of the panel. */
+    var COLORS = [
+        "42, 127, 212",    /* 蓝  Blue */
+        "96, 165, 250",    /* 浅蓝  Light blue */
+        "245, 166, 35"     /* 暖黄，跟木板呼应  Warm gold, to echo the board */
+    ];
+
+    function sizeCanvas() {
+        var w = frame.clientWidth;
+        var h = frame.clientHeight;
+
+        if (!w || !h) {
+            return;
+        }
+
+        /* 画布的像素数按屏幕的密度来，
+           高分屏上线条才不会被拉粗。
+           The canvas is measured in device pixels, so on a high density
+           screen the lines do not come out thick. */
+        var ratio = window.devicePixelRatio || 1;
+
+        canvas.width = Math.round(w * ratio);
+        canvas.height = Math.round(h * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+        return { w: w, h: h };
+    }
+
+    /* 造出所有的小点。
+       Make all the little points. */
+    function buildDots(w, h) {
+        var count = Math.round(w * h * DOTS_PER_PIXEL / 1000);
+
+        if (count < MIN_DOTS) {
+            count = MIN_DOTS;
+        }
+
+        if (count > MAX_DOTS) {
+            count = MAX_DOTS;
+        }
+
+        dots = [];
+
+        for (var i = 0; i < count; i++) {
+            dots.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                /* 基础速度。慢慢飘，不着急。
+                   The base speed. They drift slowly, there is no hurry. */
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: (Math.random() - 0.5) * 0.35,
+                bx: 0,
+                by: 0,
+                /* 半径很小，小点才像星星
+                   A small radius, so the points read as stars. */
+                r: Math.random() * 1.4 + 0.8,
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                /* 每颗点自己的亮度，慢慢地闪
+                   Each point has its own brightness, and it blinks slowly. */
+                phase: Math.random() * Math.PI * 2,
+                /* 有些点会亮一点，是画面里的主角
+                   Some points are a little brighter, they are the ones you
+                   look at first. */
+                bright: Math.random() < 0.16
+            });
+        }
+
+        for (var j = 0; j < dots.length; j++) {
+            dots[j].bx = dots[j].vx;
+            dots[j].by = dots[j].vy;
+        }
+    }
+
+    /* 让每一个点走一步。
+       Move every point one step. */
+    function stepDots(w, h) {
+        for (var i = 0; i < dots.length; i++) {
+            var d = dots[i];
+
+            /* 鼠标在附近的时候，往鼠标那边靠一点
+               When the mouse is near, come a little towards it. */
+            if (mouse.x !== null) {
+                var dx = mouse.x - d.x;
+                var dy = mouse.y - d.y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < MOUSE_RADIUS && dist > 0.01) {
+                    var force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS;
+
+                    d.vx += (dx / dist) * force * MOUSE_PULL;
+                    d.vy += (dy / dist) * force * MOUSE_PULL;
+                }
+            }
+
+            /* 摩擦力，免得越走越快
+               Friction, so they never speed up for good. */
+            d.vx *= 0.94;
+            d.vy *= 0.94;
+
+            /* 慢慢回到自己的基础速度
+               Slowly come back to their own base speed. */
+            d.vx += (d.bx - d.vx) * 0.05;
+            d.vy += (d.by - d.vy) * 0.05;
+
+            d.x += d.vx;
+            d.y += d.vy;
+
+            /* 走到边上就绕回去
+               When they reach the edge they wrap around. */
+            if (d.x < -4) { d.x = w + 4; } else if (d.x > w + 4) { d.x = -4; }
+            if (d.y < -4) { d.y = h + 4; } else if (d.y > h + 4) { d.y = -4; }
+        }
+    }
+
+    /* 画出这一帧。
+       Draw this frame. */
+    function draw(w, h, time) {
+        ctx.clearRect(0, 0, w, h);
+
+        /* 点与点之间的细线
+           The thin lines between the points. */
+        for (var i = 0; i < dots.length; i++) {
+            for (var j = i + 1; j < dots.length; j++) {
+                var a = dots[i];
+                var b = dots[j];
+                var dx = a.x - b.x;
+                var dy = a.y - b.y;
+                var dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < LINK_DISTANCE) {
+                    /* 越近线越清楚，越远越淡
+                       The nearer they are the clearer the line, and it
+                       fades as they move apart. */
+                    var alpha = (1 - dist / LINK_DISTANCE) * 0.20;
+
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.strokeStyle = "rgba(42, 127, 212, " + alpha.toFixed(3) + ")";
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        /* 鼠标和点之间的线
+           The lines from the mouse to the points. */
+        if (mouse.x !== null) {
+            for (var m = 0; m < dots.length; m++) {
+                var p = dots[m];
+                var mdx = mouse.x - p.x;
+                var mdy = mouse.y - p.y;
+                var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+
+                if (mdist < MOUSE_RADIUS) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = "rgba(120, 175, 235, " +
+                        (0.30 * (1 - mdist / MOUSE_RADIUS)).toFixed(3) + ")";
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            /* 鼠标本身画一个小亮点
+               The mouse itself is drawn as a small bright point. */
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.fill();
+        }
+
+        /* 所有的小点
+           All the little points. */
+        for (var k = 0; k < dots.length; k++) {
+            var dot = dots[k];
+
+            /* 每颗点按自己的节奏一闪一闪
+               Each point blinks on its own beat. */
+            var twinkle = 0.55 + 0.45 * Math.sin(time * 0.0016 + dot.phase);
+            var alpha = dot.bright ? 0.85 : 0.50;
+
+            ctx.beginPath();
+            ctx.arc(dot.x, dot.y, dot.r * (dot.bright ? 1.25 : 1), 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(" + dot.color + ", " + (alpha * twinkle).toFixed(3) + ")";
+            ctx.fill();
+
+            /* 亮一点的点带一圈光晕
+               The brighter ones carry a halo. */
+            if (dot.bright) {
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, dot.r * 2.6, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(" + dot.color + ", " +
+                    (0.10 * twinkle).toFixed(3) + ")";
+                ctx.fill();
+            }
+        }
+    }
+
+    /* 每一帧走一遍
+       One turn of the loop. */
+    function loop(time) {
+        if (!running) {
+            return;
+        }
+
+        var size = sizeCanvas();
+
+        if (size && size.w && size.h) {
+            /* 面板大小变了，点也要重画一遍
+               When the panel changes size the points are made again. */
+            if (!dots.length || dots[0].maxW !== size.w || dots[0].maxH !== size.h) {
+                buildDots(size.w, size.h);
+                dots[0].maxW = size.w;
+                dots[0].maxH = size.h;
+            }
+
+            stepDots(size.w, size.h);
+            draw(size.w, size.h, time);
+        }
+
+        rafId = window.requestAnimationFrame(loop);
+    }
+
+    /* 鼠标在面板里移动
+       The mouse moving inside the panel. */
+    frame.addEventListener("mousemove", function (event) {
+        var rect = canvas.getBoundingClientRect();
+
+        mouse.x = event.clientX - rect.left;
+        mouse.y = event.clientY - rect.top;
+    });
+
+    frame.addEventListener("mouseleave", function () {
+        mouse.x = null;
+        mouse.y = null;
+    });
+
+    /* 页面看不见的时候停掉，省点力气
+       Stop when the page cannot be seen, to save the effort. */
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            running = false;
+
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        } else if (!running) {
+            running = true;
+            rafId = window.requestAnimationFrame(loop);
+        }
+    });
+
+    var size = sizeCanvas();
+
+    if (size && size.w && size.h) {
+        buildDots(size.w, size.h);
+        dots[0].maxW = size.w;
+        dots[0].maxH = size.h;
+    }
+
+    rafId = window.requestAnimationFrame(loop);
+}
+
+/* 画一张不动的星空，给要求减少动效的时候用。
+   Draw a still sky, for when less motion is asked for. */
+function drawStillSky(canvas, frame) {
+    var ctx = canvas.getContext("2d");
+
+    if (!ctx) {
+        return;
+    }
+
+    var w = frame.clientWidth;
+    var h = frame.clientHeight;
+
+    if (!w || !h) {
+        return;
+    }
+
+    var ratio = window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+    var count = 90;
+
+    for (var i = 0; i < count; i++) {
+        var x = Math.random() * w;
+        var y = Math.random() * h;
+        var r = Math.random() * 1.4 + 0.8;
+        var alpha = 0.25 + Math.random() * 0.4;
+
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(42, 127, 212, " + alpha.toFixed(3) + ")";
+        ctx.fill();
+    }
+}
+
+/* ==========================================================================
    第 6 部分：启动
    PART 6: STARTING UP
    ========================================================================== */
@@ -927,6 +1281,7 @@ function startMotion() {
     initMotionDetail();
     initMotionShelf();
     initMotionConveyor();
+    initShelfSky();
 }
 
 if (document.readyState === "loading") {

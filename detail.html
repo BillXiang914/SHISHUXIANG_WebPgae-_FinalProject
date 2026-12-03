@@ -20,7 +20,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>书单 Catalogue | 拾书巷 Shishuxiang Campus Book Exchange</title>
     <link rel="shortcut icon" href="images/logo.jpg?v=13" type="image/x-icon">
-    <link rel="stylesheet" href="css/style.css?v=1921841">
+    <link rel="stylesheet" href="css/style.css?v=1921842">
     <!-- 动效层  |  The motion layer -->
     <link rel="stylesheet" href="css/motion.css?v=20">
 </head>
@@ -86,50 +86,29 @@
                leans forward.
              -------------------------------------------------------------- -->
             <!-- --------------------------------------------------------------
-             书架的边框面板：里面有流光和流星，把空白填起来
-             THE FRAME AROUND THE SHELF: light and shooting stars inside it
+             书架的边框面板：里面有自己做的星空，把空白填起来
+             THE FRAME AROUND THE SHELF: a sky of its own inside the frame
              --------------------------------------------------------------
-               架子外面套一层带边框的面板，里面铺一层自己做的背景：
-               不是首页那种飘落的书页，而是几点浮动的光和偶尔划过的流星。
-               这样边框里的空白就不是空的了。
+               架子外面套一层带边框的面板。面板里画的是自己做的背景：
+               一层淡淡的星尘点阵，点与点之间牵着细线，
+               鼠标靠近的时候会被吸过去；再加上偶尔划过的流星。
+               不用首页那种飘落的书页，是另一套做法。
                The shelf sits in a panel with a border of its own. Inside it
-               is a background made here and not on the home page: a few
-               drifting lights and the occasional shooting star. The empty
-               space inside the frame is no longer empty.
+               is a background made here: a faint field of star dust with
+               thin lines drawn between the points, which are drawn towards
+               the mouse when it comes near, and the occasional shooting
+               star crossing over the top. It is not the falling pages of
+               the home page, it is a different idea.
              -------------------------------------------------------------- -->
-            <div class="cat-shelf-frame">
-                <!-- 面板里的背景：浮动的光点  |  The background in the panel: drifting lights -->
-                <span class="cat-shelf-mote cat-shelf-mote-1" aria-hidden="true"></span>
-                <span class="cat-shelf-mote cat-shelf-mote-2" aria-hidden="true"></span>
-                <span class="cat-shelf-mote cat-shelf-mote-3" aria-hidden="true"></span>
-                <span class="cat-shelf-mote cat-shelf-mote-4" aria-hidden="true"></span>
-                <span class="cat-shelf-mote cat-shelf-mote-5" aria-hidden="true"></span>
-                <span class="cat-shelf-mote cat-shelf-mote-6" aria-hidden="true"></span>
+            <div class="cat-shelf-frame" id="cat-shelf-frame">
+                <!-- 画出来的星尘  |  The star dust, drawn on a canvas -->
+                <canvas class="cat-shelf-sky" id="cat-shelf-sky" aria-hidden="true"></canvas>
 
                 <!-- 流星：斜着划过去  |  Shooting stars: they streak across at an angle -->
                 <span class="cat-shelf-shooting cat-shelf-shooting-1" aria-hidden="true"></span>
                 <span class="cat-shelf-shooting cat-shelf-shooting-2" aria-hidden="true"></span>
                 <span class="cat-shelf-shooting cat-shelf-shooting-3" aria-hidden="true"></span>
-
-                <!-- 面板上缘的星图：几颗点连成一片，很淡
-                     The star map along the top of the panel: a few dots
-                     joined into a faint figure -->
-                <span class="cat-shelf-constellation" aria-hidden="true">
-                    <i class="cat-star cat-star-1"></i>
-                    <i class="cat-star cat-star-2"></i>
-                    <i class="cat-star cat-star-3"></i>
-                    <i class="cat-star cat-star-4"></i>
-                    <i class="cat-star cat-star-5"></i>
-                    <i class="cat-star cat-star-6"></i>
-                    <i class="cat-star cat-star-7"></i>
-                    <i class="cat-star cat-star-8"></i>
-                    <i class="cat-star cat-star-9"></i>
-                    <i class="cat-star-line cat-star-line-1"></i>
-                    <i class="cat-star-line cat-star-line-2"></i>
-                    <i class="cat-star-line cat-star-line-3"></i>
-                    <i class="cat-star-line cat-star-line-4"></i>
-                    <i class="cat-star-line cat-star-line-5"></i>
-                </span>
+                <span class="cat-shelf-shooting cat-shelf-shooting-4" aria-hidden="true"></span>
 
                 <div class="cat-shelf" id="cat-shelf">
                     <!-- 架子周围的装饰：上下两条流光，左右两段竖光
@@ -448,7 +427,7 @@
     <!-- 交互脚本  |  The interaction script -->
     <script src="js/main.js?v=39331" defer></script>
     <!-- 动效脚本  |  The motion script -->
-    <script src="js/motion.js?v=17" defer></script>
+    <script src="js/motion.js?v=18" defer></script>
 
 </body>
 
