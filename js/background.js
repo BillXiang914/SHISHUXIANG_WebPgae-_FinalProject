@@ -227,23 +227,23 @@
         return {
             x: Math.random() * W,
             y: spread ? Math.random() * H : H + 40,
-            /* 字号比之前大一些，才够醒目
-               A little larger than before, so it really reads */
-            size: between(22, 54),
+            /* 字号够大，在夜空上一眼就看得见
+               Big enough to be seen at once on the night sky */
+            size: between(34, 88),
             /* 上升速度，很慢
                The speed of the rise, very slow */
             vy: -between(4, 13),
             /* 左右摇曳的幅度
                How far it sways to either side */
-            sway: between(8, 26),
+            sway: between(10, 34),
             swaySpeed: between(0.10, 0.26),
             phase: Math.random() * Math.PI * 2,
             /* 颜色：白为主，奶黄点缀
                The colour: mostly white, with cream gold for company */
             color: Math.random() < 0.30 ? COL.gold : COL.star,
-            /* 透明度：比之前的 0.09 高不少，要看得清
-               The opacity: much higher than the old 0.09, so it is seen */
-            alpha: between(0.30, 0.62),
+            /* 透明度：鲜明，要看得很清楚
+               The opacity: bright, so it is seen clearly */
+            alpha: between(0.45, 0.85),
             text: text
         };
     }
@@ -361,7 +361,7 @@
         /* ---- 星星：数量按面积算，屏幕大小不同疏密看着一样 ---- */
         /* The stars: the count follows the area, so it looks the same on
            any screen */
-        var starCount = clamp(Math.round((W * H) / 9000 * factor), 40, 220);
+        var starCount = clamp(Math.round((W * H) / 5200 * factor), 60, 340);
 
         stars = [];
 
@@ -370,7 +370,7 @@
         }
 
         /* ---- 漂浮的字母和数字 ---- */
-        var wordCount = Math.max(6, Math.round(13 * factor));
+        var wordCount = Math.max(7, Math.round(16 * factor));
 
         words = [];
 
@@ -531,11 +531,16 @@
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
-            /* 一层淡淡的描边，让字在深蓝上也立得住
-               A faint outline, so the characters hold their own on the
-               deep blue */
+            /* 一层淡淡的光晕，让字在深蓝的夜空上很立得住
+               A soft halo, so the characters hold their own on the deep
+               blue night sky */
+            ctx.shadowColor = "rgba(" + word.color + "," + (word.alpha * 0.75).toFixed(3) + ")";
+            ctx.shadowBlur = word.size * 0.42;
+
+            /* 一层淡淡的描边，让字更清楚
+               A faint outline, so the characters are clearer */
             ctx.fillStyle = "rgba(" + word.color + "," + (word.alpha * 0.30).toFixed(3) + ")";
-            ctx.fillText(word.text, 1.6, 1.6);
+            ctx.fillText(word.text, 1.8, 1.8);
 
             ctx.fillStyle = "rgba(" + word.color + "," + word.alpha.toFixed(3) + ")";
             ctx.fillText(word.text, 0, 0);

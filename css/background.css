@@ -154,36 +154,67 @@ body {
    夜空是深的，正文的字也是深的。如果让夜空直接铺在字后面，
    深色的字就看不见了。
 
-   所以这里给正文所在的浅色面板加一层极淡的磨砂玻璃：
-   底色还是原来的浅蓝，字还是原来的深灰蓝，
-   只是让它压在夜空上的时候，边界更柔和一点。
+   所以每个装着正文的区块，都垫上一层半透明的浅蓝磨砂：
+   底下能透出一点夜空的光，字还是深灰蓝，清楚得很。
 
    The night sky is deep and so is the body text. If the sky lay straight
    behind the words, dark text on dark would be unreadable.
 
-   So the light panels that hold the text get a faint frosted glass:
-   the ground is still the original light blue and the words are still the
-   original dark grey blue, but the edge against the sky is softer.
+   So every block that holds body text gets a translucent light blue
+   surface laid under it: a little of the night sky glows through, and
+   the words stay dark grey blue and perfectly clear.
    ========================================================================== */
 
-/* ---- 原来就有浅色底的卡片、表单、表格，稍稍透一点夜空的光 ---- */
-.section-gallery .gallery-book-card,
-.section-about .about-card,
-.section-faq .faq-item,
-.section-notice .notice-board,
-.section-schedule .schedule-item,
-.section-page-intro .cat-shelf-frame,
-.section-book-detail .detail-card {
-    background-color: rgba(255, 255, 255, 0.94);
-}
-
-/* ---- 区块之间的留白处透出夜空，正文卡片不受影响 ---- */
-.section-gallery,
+/* ---- 正文的区块：垫一层半透明浅蓝，透出一点夜空的光 ---- */
 .section-about,
+.section-gallery,
 .section-schedule,
 .section-faq,
-.section-notice {
-    position: relative;
+.section-notice,
+.section-page-intro,
+.section-book-detail {
+    background-color: rgba(247, 251, 255, 0.92);
+    border-radius: var(--radius, 6px);
+    padding-left: 26px;
+    padding-right: 26px;
+    /* 夜空从四周透出来一点，边缘不至于生硬
+       A little of the night sky comes through around the edges, so the
+       boundary is not hard */
+    box-shadow:
+        0 2px 18px rgba(7, 23, 46, 0.28),
+        0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* ---- 里面本来就有白底卡片的地方，让它更透一点，夜空的光能渗进去 ---- */
+.section-gallery .gallery-book-card,
+.section-about .layout-main-col,
+.section-about .layout-side-col,
+.section-faq .faq-item,
+.section-notice .notice-list,
+.section-schedule .table-schedule,
+.section-page-intro .cat-shelf-frame,
+.section-book-detail .detail-card {
+    background-color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---- 区块之间的留白处整片透出夜空，这是背景最出彩的地方 ---- */
+.section-banner {
+    /* hero 区本来就是深蓝的，让它整块透明，直接和夜空连成一片，
+       不会出现"一块深蓝面板浮在另一块深蓝上"的接缝。
+
+       The hero is deep blue already, so it is made fully transparent and
+       joins the night sky directly. Otherwise there would be a seam, with
+       one deep blue panel sitting on top of another deep blue. */
+    background: transparent;
+    background-image: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* ---- hero 里的内容不用再垫底，因为背后就是夜空 ---- */
+.section-banner .banner-intro,
+.section-banner .banner-text {
+    background-color: transparent;
 }
 
 /* ==========================================================================
