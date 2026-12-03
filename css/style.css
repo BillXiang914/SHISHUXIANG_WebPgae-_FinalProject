@@ -666,17 +666,26 @@ hr {
 
 /* 画廊容器  |  The gallery container */
 .gallery-container {
-    display: flex;                       /* 开启弹性布局，子元素横向排列  Turns on Flexbox */
-    flex-wrap: wrap;                    /* 空间不足时自动换行  Wrap when there is not enough room */
-    gap: 20px;                          /* 子元素之间的间距  Gap between the cards */
+    /* 用四列的网格，四张卡就正好排成一排，而且每张一样宽。
+       之前用的是弹性布局，卡片的宽度由内容决定，
+       封面图有它自己的原始宽度，四张就挤不下了。
+
+       A grid of four columns, so the four cards stand in one row with
+       equal widths. It used to be Flexbox, and there the width of a card
+       came from what was inside it; the cover picture has a natural width
+       of its own, and four of them did not fit.
+    */
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    align-items: start;
 }
 
 /* 单张书卡片  |  A single book card */
 .gallery-book-card {
-    /* flex-basis 表示卡片的基础宽度，上限 33% 就是一行三张  */
-    /* flex-basis is the starting width; capped at 33% so three cards fit in a row */
-    flex: 1 1 240px;
-    max-width: 340px;
+    /* 网格里不用再写 flex 和 max-width，宽度由网格决定  */
+    /* No flex and no max-width here, the grid sets the width */
+    min-width: 0;
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
@@ -1755,9 +1764,8 @@ hr {
 
     /* 书卡变为两列  */
     /* The book cards go down to two columns */
-    .gallery-book-card {
-        flex: 1 1 180px;
-        max-width: none;
+    .gallery-container {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     /* 书籍网格变为两列  */
@@ -1821,9 +1829,8 @@ hr {
 
     /* 书卡变为一列排列  */
     /* The book cards stack into a single column */
-    .gallery-book-card {
-        flex: 1 1 100%;
-        max-width: none;
+    .gallery-container {
+        grid-template-columns: 1fr;
     }
 
     /* 书籍网格变为一列  */
