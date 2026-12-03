@@ -653,7 +653,14 @@
     bottom: 40px;
     display: flex;
     align-items: flex-end;
-    gap: 14px;
+    /* 两排书之间的距离由排内的间隙算出来，
+       这里不要再加间隙，否则两排之间会多出一段空隙，
+       看起来就有一段紧一段松。
+       The space between the two rows is worked out from the gap inside a
+       row, so no gap is added here. If one were added, the two rows would
+       sit further apart than the books inside them, and the belt would
+       look tight in one place and loose in another. */
+    gap: 0;
     width: max-content;
     animation: mxConveyor 42s linear infinite;
     /* 悬停时暂停一下，方便点中某一本
@@ -666,7 +673,14 @@
 .cat-shelf.mx-conveyor .cat-shelf-row {
     display: flex;
     align-items: flex-end;
-    gap: 14px;
+    /* 排内的间隙。两排之间不用额外的间隙，
+       而是让两排紧挨着，靠这一份间隙算出来。
+       这样从头到尾是一个节奏，不会一段紧一段松。
+       The gap inside a row. No extra gap is put between the two rows;
+       they sit right next to each other and this one gap works it out.
+       The rhythm is the same from end to end, so the belt is never tight
+       in one place and loose in another. */
+    gap: var(--mx-shelf-gap, 8px);
     flex: 0 0 auto;
 }
 
@@ -694,23 +708,126 @@
     align-self: flex-end;
 }
 
-/* 带子往左走，走完一整排的长度再从头开始
+/* 带子往左走，走完一整排的长度再从头开始。
+   起点往右挪半排，这样刚打开页面的时候，
+   右边是满的，左边空着，看起来书正要过来。
    The belt travels to the left and starts again once it has covered the
-   length of one whole row. */
+   length of one whole row. It begins half a row further to the right, so
+   that when the page first opens the right-hand side is full and the
+   left is empty, which looks like the books are on their way. */
 @keyframes mxConveyor {
     from {
         transform: translateX(0);
     }
     to {
-        transform: translateX(-50%);
+        transform: translateX(calc(-50% - 1px));
+    }
+}
+
+/* ==========================================================================
+   书架周围的留白：几条慢慢流动的光
+   THE SPACE AROUND THE SHELF: A FEW SLOW STREAKS OF LIGHT
+   --------------------------------------------------------------------------
+   标题上面和木板下面本来都是空的。这里放两条极细的光，
+   从中间往两边慢慢散开，再收回来，一直不停。
+   架子左右两侧各有一小段竖着的光，跟着带子的方向慢慢往下走。
+
+   Above the heading and below the board there was nothing but empty
+   space. Two very thin streaks of light are put there. They spread out
+   from the middle and draw back in, over and over, and they never stop.
+   At each side of the shelf there is a short upright streak, drifting
+   downwards in the same direction as the belt.
+   ========================================================================== */
+
+/* 两条流光本身
+   The two streaks themselves */
+.cat-shelf-streak {
+    position: absolute;
+    left: 50%;
+    height: 2px;
+    width: 0;
+    pointer-events: none;
+    z-index: 1;
+    /* 光是从中间往两边散开的，所以左半边从中间画到左边，
+       右半边从中间画到右边。
+       The light spreads out from the middle, so the left half is drawn
+       from the middle to the left and the right half from the middle to
+       the right. */
+    background: linear-gradient(
+        to right,
+        rgba(245, 166, 35, 0) 0%,
+        rgba(250, 190, 90, 0.95) 100%
+    );
+    box-shadow: 0 0 8px rgba(245, 166, 35, 0.55);
+    transform-origin: left center;
+}
+
+/* 上面那条在标题和书本之间
+   The upper one lies between the heading and the books */
+.cat-shelf-streak-top {
+    top: 48px;
+    animation: mxStreakTop 7.5s ease-in-out infinite;
+}
+
+/* 下面那条在木板底下
+   The lower one lies under the board */
+.cat-shelf-streak-bottom {
+    top: 430px;
+    animation: mxStreakBottom 7.5s ease-in-out infinite;
+}
+
+/* 上面的那条光：从中间往两边张开，再收回来
+   The streak above: it opens out from the middle and closes again */
+@keyframes mxStreakTop {
+    0%,
+    100% {
+        width: 0;
+        opacity: 0;
+        transform: translateX(-260px) scaleX(1);
+    }
+    20% {
+        opacity: 0.9;
+    }
+    50% {
+        width: 260px;
+        opacity: 0.75;
+        transform: translateX(-260px) scaleX(1);
+    }
+    80% {
+        opacity: 0.9;
+    }
+}
+
+/* 下面那条光：从右边往左边收，跟上面那条反着来
+   The streak below: it draws in from the right, the other way round */
+@keyframes mxStreakBottom {
+    0%,
+    100% {
+        width: 0;
+        opacity: 0;
+        transform: translateX(0) scaleX(-1);
+    }
+    20% {
+        opacity: 0.9;
+    }
+    50% {
+        width: 260px;
+        opacity: 0.75;
+        transform: translateX(0) scaleX(-1);
+    }
+    80% {
+        opacity: 0.9;
     }
 }
 
 /* 传送带的两端做渐隐，书滑进去滑出来才自然。
    遮罩只盖住书本的高度，下面那行提示不被蒙住。
+   宽度收窄一些，书滑到边上只是淡一点，
+   不会整本书都被藏起来，前面留白看着就舒服。
    The two ends fade, so a book slides in and out of sight naturally. The
    fade only covers the height of the books, so the line of text below is
-   not dimmed.
+   not dimmed. It is kept narrow, so a book at the edge only fades a
+   little instead of vanishing, and the space does not look empty.
    The belt sits 40 pixels above the bottom of the shelf, which is where
    the board is. */
 .cat-shelf.mx-conveyor::before,
@@ -719,7 +836,7 @@
     position: absolute;
     top: 0;
     height: 210px;
-    width: 90px;
+    width: 42px;
     z-index: 30;
     pointer-events: none;
 }
@@ -739,6 +856,53 @@
    covered up and could not be read. */
 .cat-shelf.mx-conveyor .cat-shelf-note {
     z-index: 40;
+}
+
+/* ---- 架子两侧竖着慢慢往下走的光 ----  |  Light drifting down at each side ---- */
+/* 架子左右各有一小段竖光，跟着带子的方向往下走。
+   竖光从上往下淡出，滑到末尾就化掉。
+   At each side of the shelf there is a short upright streak, drifting
+   downwards. It fades out towards the bottom and dissolves as it reaches
+   the end. */
+.cat-shelf-side {
+    position: absolute;
+    top: 46px;
+    bottom: 62px;
+    width: 3px;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: 3px;
+    background: linear-gradient(
+        to bottom,
+        rgba(245, 166, 35, 0) 0%,
+        rgba(250, 190, 90, 0.85) 32%,
+        rgba(245, 166, 35, 0) 100%
+    );
+    box-shadow: 0 0 10px rgba(245, 166, 35, 0.45);
+}
+
+.cat-shelf-side-left {
+    left: 4px;
+    animation: mxSideStreak 5.5s ease-in-out infinite;
+}
+
+.cat-shelf-side-right {
+    right: 4px;
+    animation: mxSideStreak 5.5s ease-in-out infinite 0.8s;
+}
+
+/* 竖光自己往下挪一段，再回到原位
+   The upright light slides down a little and then goes back */
+@keyframes mxSideStreak {
+    0%,
+    100% {
+        transform: translateY(-18px);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translateY(18px);
+        opacity: 0.85;
+    }
 }
 
 .cat-shelf-book {
@@ -815,10 +979,18 @@
        cover's own colour, so it still reads as one whole book. */
     object-fit: contain;
     object-position: center top;
-    /* 底色跟封面本身的浅色接近，露出来的部分不会突兀
-       The backing is close to the pale colour of the covers, so the
-       strip left over does not stand out. */
-    background-color: #f4f1e8;
+    /* 底色比封面本身的浅色略深一点，
+       白封面的书才不会在浅色背景上找不到边。
+       The backing is a shade deeper than the pale colour of the covers,
+       so that a book with a white cover does not lose its edge against a
+       pale background. */
+    background-color: #e9e5d8;
+    /* 一圈很细的边，白封面也有轮廓，看得清是一本书
+       A very thin edge, so a white cover still has an outline and reads
+       as a book. */
+    box-shadow:
+        inset 0 0 0 1px rgba(120, 100, 70, 0.18),
+        0 1px 3px rgba(15, 40, 80, 0.14);
 }
 
 @media (hover: hover) and (pointer: fine) {

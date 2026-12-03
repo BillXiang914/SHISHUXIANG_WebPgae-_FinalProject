@@ -511,6 +511,21 @@ function initMotionShelf() {
    left on the shelf and the float takes over again.
    ========================================================================== */
 
+/* 架子上的书之间留多少空隙。
+   这个数是 main.js 定的，动效层照着用，
+   两边就不会各写一套数字而对不上。
+   How much room is left between two books. main.js decides this, and the
+   motion layer uses the same number, so the two sides cannot drift apart. */
+function shelfGap() {
+    var info = window.SHISHUXIANG_SHELF;
+
+    if (info && info.gap) {
+        return info.gap;
+    }
+
+    return 8;
+}
+
 /* 只按分类排书，不做传送带。
    系统要求减少动效的时候用这个：书不转，但架子还是要按分类分开，
    不然十三本书一起站在架子上会掉出画面。
@@ -524,6 +539,10 @@ function sortOnly(buttons, links) {
     if (!shelf) {
         return;
     }
+
+    /* 把间隙告诉 CSS
+       Tell the CSS the gap */
+    shelf.style.setProperty("--mx-shelf-gap", shelfGap() + "px");
 
     var categoryOf = (window.SHISHUXIANG_SHELF && window.SHISHUXIANG_SHELF.categoryOf) || {};
 
@@ -547,7 +566,7 @@ function sortOnly(buttons, links) {
             return;
         }
 
-        var gap = 14;
+        var gap = shelfGap();
         var total = width * shown.length + gap * (shown.length - 1);
         var span = Math.max(240, shelf.clientWidth - 24);
         var cursor = Math.max(4, (span - total) / 2 + 4);
@@ -654,6 +673,16 @@ function initMotionConveyor() {
                The copies are marked, so they are not mixed up with the
                books that were already on the shelf. */
             copy.setAttribute("data-belt-copy", "true");
+
+            /* 原来看板上的书是绝对定位的，左边留了一个位置。
+               带子上的书是排在队列里的，这个位置得清掉，
+               不然每一本都会往右偏一截，间隙就不匀了。
+               The books on the shelf were placed absolutely and carried a
+               position on the left. The books on the belt stand in a row
+               instead, so that position has to be cleared, or every book
+               would sit further to the right and the gaps would not match. */
+            copy.style.left = "";
+
             rowEl.appendChild(copy);
         }
 
@@ -662,6 +691,11 @@ function initMotionConveyor() {
     }
 
     shelf.appendChild(belt);
+
+    /* 把间隙告诉 CSS，带子里的书就用这一个数排开
+       Tell the CSS the gap, so the books on the belt are spaced with this
+       one number. */
+    shelf.style.setProperty("--mx-shelf-gap", shelfGap() + "px");
 
     /* 原本那些书先收起来，带子上的书才是架子上看到的
        The original books are put away for now; the ones on the belt are
@@ -737,7 +771,7 @@ function initMotionConveyor() {
             return;
         }
 
-        var gap = 14;
+        var gap = shelfGap();
         var total = width * shown.length + gap * (shown.length - 1);
         var span = Math.max(240, shelf.clientWidth - 24);
         var cursor = Math.max(4, (span - total) / 2 + 4);

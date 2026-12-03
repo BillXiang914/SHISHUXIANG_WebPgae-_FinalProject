@@ -20,9 +20,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>书单 Catalogue | 拾书巷 Shishuxiang Campus Book Exchange</title>
     <link rel="shortcut icon" href="images/logo.jpg?v=13" type="image/x-icon">
-    <link rel="stylesheet" href="css/style.css?v=21833">
+    <link rel="stylesheet" href="css/style.css?v=21835">
     <!-- 动效层  |  The motion layer -->
-    <link rel="stylesheet" href="css/motion.css?v=12">
+    <link rel="stylesheet" href="css/motion.css?v=17">
 </head>
 
 <body>
@@ -69,19 +69,31 @@
                 <span class="en-text">We currently hold 13 books available for exchange, sorted into four categories. Use the buttons below to narrow the list down to one category.</span>
             </p>
 
-        <!-- --------------------------------------------------------------
+            <!-- --------------------------------------------------------------
              功能块：书单页右上角的封面书架
              FEATURE BLOCK: THE COVER SHELF IN THE TOP RIGHT
              --------------------------------------------------------------
                这一块是空的。放一个书架上去，上面立着几本最受欢迎的书，
-               正面朝外，能看见封面。每次打开换一批。
+               正面朝外，能看见封面。
+               选「全部」的时候，书排成一条传送带缓缓经过；
+               选某一个分类，架子上留那一类的书，上下浮动。
                鼠标靠近的那一本会往前倾一点。
                This block was empty. There is now a shelf with a few of the
                most wanted books on it, facing outwards so that you can see
-               their covers. A different set each time. The one nearest the
-               mouse leans forward.
+               their covers. With every category shown they stand in a
+               conveyor belt and drift by; with one category picked only
+               that group is left, floating. The one nearest the mouse
+               leans forward.
              -------------------------------------------------------------- -->
             <div class="cat-shelf" id="cat-shelf">
+                <!-- 架子周围的装饰：上下两条流光，左右两段竖光
+                     The decoration around the shelf: a streak of light above
+                     and below, and an upright one at each side -->
+                <span class="cat-shelf-streak cat-shelf-streak-top" aria-hidden="true"></span>
+                <span class="cat-shelf-streak cat-shelf-streak-bottom" aria-hidden="true"></span>
+                <span class="cat-shelf-side cat-shelf-side-left" aria-hidden="true"></span>
+                <span class="cat-shelf-side cat-shelf-side-right" aria-hidden="true"></span>
+
                 <p class="cat-shelf-title">
                     书籍展示
                     <span class="en-text">Books on Display</span>
@@ -99,8 +111,8 @@
                 <div class="cat-shelf-shadow"></div>
 
                 <p class="cat-shelf-note">
-                    每次打开会换一批书
-                    <span class="en-text">A different set each time</span>
+                    书会缓缓经过
+                    <span class="en-text">The books drift by</span>
                 </p>
             </div>
 
@@ -383,9 +395,9 @@
     </footer>
 
     <!-- 交互脚本  |  The interaction script -->
-    <script src="js/main.js?v=39330" defer></script>
+    <script src="js/main.js?v=39331" defer></script>
     <!-- 动效脚本  |  The motion script -->
-    <script src="js/motion.js?v=11" defer></script>
+    <script src="js/motion.js?v=13" defer></script>
 
 </body>
 

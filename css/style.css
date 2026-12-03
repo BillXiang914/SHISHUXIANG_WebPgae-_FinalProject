@@ -3401,7 +3401,11 @@ h3 .en-text {
 /* The box that holds the shelf */
 .cat-shelf {
     position: relative;
-    height: 420px;
+    /* 下面那行字放在架子底下，所以架子本身要留出这段高度，
+       不然那行字会压到下面的内容上。
+       The line of text sits below the shelf, so the shelf has to leave
+       room for it, or the line would fall on top of what is below. */
+    height: 460px;
     pointer-events: none;
 }
 
@@ -3558,16 +3562,22 @@ h3 .en-text {
     right: 0;
     top: 0;
     text-align: center;
-    font-size: 14px;
+    /* 字号比原来大，这一行才撑得住上面的空白
+       The type is larger than before, so the line holds the space above
+       it properly. */
+    font-size: 20px;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 1.2px;
     color: var(--color-primary);
 }
 
 .cat-shelf-title .en-text {
     font-weight: 500;
+    /* 英文也跟着放大，中英文一样重
+       The English grows as well, so the two weigh the same. */
+    font-size: 20px;
     color: var(--color-secondary);
-    margin-left: 5px;
+    margin-left: 8px;
 }
 
 .cat-shelf-title .en-text::before {
@@ -3575,14 +3585,23 @@ h3 .en-text {
     color: var(--color-secondary);
 }
 
-/* 书架说明那一行小字 */
+/* ---- 书架下方那行字 ---- */
+/* The line of text below the shelf */
 .cat-shelf-note {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 2px;
+    /* 放在木板下面那一段空地里，
+       不再压在架子上，所以书滑过去不会挡住它。
+       It sits in the space below the board, and no longer lies over the
+       shelf, so a book drifting past cannot cover it. */
+    bottom: -34px;
     text-align: center;
-    font-size: 11.5px;
+    /* 字号比原来大一些，这一行才看得清
+       The type is a little larger, so the line can be read. */
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
     color: var(--color-text-light, #8a94a6);
 }
 
@@ -3595,19 +3614,19 @@ h3 .en-text {
 @media screen and (max-width: 1240px) {
     .cat-shelf {
         max-width: 100%;
-        height: 380px;
+        height: 420px;
     }
 }
 
 @media screen and (max-width: 900px) {
     .cat-shelf {
-        height: 330px;
+        height: 370px;
     }
 }
 
 @media screen and (max-width: 560px) {
     .cat-shelf {
-        height: 270px;
+        height: 310px;
         margin-top: 18px;
     }
 }

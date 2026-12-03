@@ -1577,9 +1577,14 @@ function initCatalogueShelf() {
        这样一排书看起来是等距的。
        GAP is the space between two books. It does not change, so the row
        reads as evenly spaced. */
-    var BOOK_HEIGHT = 208;
+    var BOOK_HEIGHT = 232;
     var BOOK_RATIO = 0.82;
-    var BOOK_GAP = 14;
+    /* 间隙收小一点，让书挨得更紧，看着像真的摆在架子上。
+       传送带上一排书才不会稀稀拉拉。
+       The gap is kept small so the books stand close together, the way
+       they would really be on a shelf, and so that the belt is not spread
+       out too thin. */
+    var BOOK_GAP = 8;
 
     /* 书架能放书的宽度。要按架子实际宽度来算，
        这样窄屏的时候书也能铺开。
@@ -1805,7 +1810,14 @@ function initCatalogueShelf() {
     window.SHISHUXIANG_SHELF = {
         shelf: shelf,
         books: books,
-        categoryOf: CATEGORY_OF
+        categoryOf: CATEGORY_OF,
+        /* 间隙和书的高度也一起交出去，动效层照着用，
+           两边就不会各写一套数字而对不上。
+           The gap and the height of a book are handed over as well, so the
+           motion layer uses the same numbers and the two sides cannot
+           drift apart. */
+        gap: BOOK_GAP,
+        height: BOOK_HEIGHT
     };
 }
 
