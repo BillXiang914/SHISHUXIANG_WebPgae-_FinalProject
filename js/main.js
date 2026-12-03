@@ -1543,27 +1543,6 @@ function initCatalogueShelf() {
         { cn: "普通物理", en: "General Physics", img: "images/普通物理.jpg" }
     ];
 
-    /* 每张封面的长宽比。封面图有的是方的，有的是长的，
-       这里记住每张图自己的比例，画架子的时候照着它画。
-       The shape of each cover. Some of them are nearly square and some
-       are tall, so each one is remembered and the shelf is drawn to
-       fit it. */
-    var RATIO = {
-        "活着": 300 / 688,
-        "小王子": 330 / 495,
-        "人类简史": 300 / 300,
-        "平凡的世界": 474 / 474,
-        "人间失格": 300 / 349,
-        "追风筝的人": 300 / 426,
-        "乡土中国": 300 / 376,
-        "消费社会": 300 / 436,
-        "国家与社会": 300 / 301,
-        "高等数学": 300 / 300,
-        "数据结构": 300 / 300,
-        "计算机网络": 300 / 415,
-        "普通物理": 300 / 334
-    };
-
     /* 打乱 thirteen 本书，取前几本。 */
     /* Shuffle the thirteen books and take the first few. */
     function shuffle(list) {
@@ -1580,6 +1559,22 @@ function initCatalogueShelf() {
         return copy;
     }
 
+    /* 书架上书的统一规格。
+       The one size every book on the shelf is drawn at.
+       高 HIGH 是每本书的高度；比例 RATIO 是宽除以高，
+       0.82 这个比例接近方形，这样裁切封面时切掉的部分最少，
+       书名基本都留着。
+       HIGH is the height of a book. RATIO is the width divided by the
+       height; 0.82 sits close to a square, so the cover is cropped as
+       little as possible and the title almost always stays in view.
+       间距 GAP 是两本书之间留的空隙，固定不变，
+       这样一排书看起来是等距的。
+       GAP is the space between two books. It does not change, so the row
+       reads as evenly spaced. */
+    var BOOK_HEIGHT = 208;
+    var BOOK_RATIO = 0.82;
+    var BOOK_GAP = 14;
+
     /* 书架能放书的宽度。要按架子实际宽度来算，
        这样窄屏的时候书也能铺开。
        How much room the shelf gives to the books. It is worked out from
@@ -1590,14 +1585,16 @@ function initCatalogueShelf() {
     /* 每本书在架子上的位置：大小、倾斜、层级。 */
     /* Where each book sits on the shelf: its size, its lean and its layer. */
     function place(el, index, total, scale) {
-        /* 每本书的高度一样，宽度按自己封面的比例算，
-           这样宽的封面不会两边留白，高的封面也不会被压扁。
-           Every book is the same height and its width follows the shape of
-           its own cover, so a wide cover has no empty margins and a tall
-           cover is not squashed. */
-        var ratio = RATIO[el.dataset.book] || 0.72;
-        var height = 208 * scale;
-        var width = height * ratio;
+        /* 以前这里按每张封面自己的比例算宽度：方形的封面很宽，
+           竖长的封面很窄，一排书看起来高高低低，很不整齐。
+           现在所有书都用同一个尺寸，宽高都一致，
+           封面由 CSS 用 cover 裁切，既整齐又不会变形。
+           The width used to follow each cover's own shape, so a square
+           cover was wide and a tall one narrow, and the row looked ragged.
+           Now every book has the same size and the cover is cropped with
+           cover, so the row is neat and nothing is distorted. */
+        var height = BOOK_HEIGHT * scale;
+        var width = height * BOOK_RATIO;
 
         el.style.width = width.toFixed(1) + "px";
         el.style.height = height.toFixed(1) + "px";
@@ -1607,33 +1604,26 @@ function initCatalogueShelf() {
            propped up on the shelf. */
         var lean = (Math.random() - 0.5) * 5;
         el.style.setProperty("--tilt", lean.toFixed(2) + "deg");
-
-        /* 每一本书的呼吸快慢不一样。 */
-        /* Each book breathes at its own speed. */
-        el.style.animationDuration = (4.4 + Math.random() * 2.8).toFixed(2) + "s";
-
-        /* 呼吸到一半时停一下，看起来才像在晃。 */
-        /* Pause for a moment halfway through the breath. */
-        el.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
     }
 
-    /* 把这一排书摆开：先算出每本书有多宽，再一个挨一个
-       排在木板上，中间留一点空隙。
-       Spread the row out: work out how wide each book is, then line them up
-       on the board one after another with a little space between. */
+    /* 把这一排书摆开：所有书一样宽，所以间距是固定的，
+       整排从左边开始排好，再整体居中。
+       Spread the row out: every book is the same width, so the gap between
+       them is fixed, and the row is lined up from the left and then
+       centred as a whole. */
     function layOut() {
-        var widths = books.map(function (el) {
-            return parseFloat(el.style.width) || 0;
-        });
+        var width = parseFloat(books[0].style.width) || 0;
+        var gap = BOOK_GAP;
+        var totalWidth = width * books.length + gap * (books.length - 1);
 
-        var totalWidth = widths.reduce(function (a, b) { return a + b; }, 0);
-        var gap = Math.max(8, (span - totalWidth) / (books.length - 1));
-
-        var cursor = 4;
+        /* 整排比架子窄就居中，宽了就从左边开始排。
+           Centre the row if it is narrower than the shelf, otherwise start
+           it at the left. */
+        var cursor = Math.max(4, (span - totalWidth) / 2 + 4);
 
         books.forEach(function (el, index) {
             el.style.left = cursor.toFixed(1) + "px";
-            cursor += widths[index] + gap;
+            cursor += width + gap;
         });
     }
 
@@ -1641,15 +1631,11 @@ function initCatalogueShelf() {
        On a narrow screen the books have to shrink together, otherwise the
        one on the right falls out of the picture. */
     function fitScale() {
-        var ratios = books.map(function (el) {
-            return RATIO[el.dataset.book] || 0.72;
-        });
-
-        var wantedHeight = 208;
-
-        /* 五本书并排要有多宽。 */
-        /* How wide five books side by side would be. */
-        var fullWidth = ratios.reduce(function (a, b) { return a + b; }, 0) * wantedHeight;
+        /* 每一本都是同一个尺寸，所以并排的宽度直接算出来。
+           Every book is the same size now, so the width of the row is
+           worked out straight away. */
+        var bookWidth = BOOK_HEIGHT * BOOK_RATIO;
+        var fullWidth = bookWidth * books.length + BOOK_GAP * (books.length - 1);
 
         /* 架子有多宽。 */
         /* How wide the shelf is. */

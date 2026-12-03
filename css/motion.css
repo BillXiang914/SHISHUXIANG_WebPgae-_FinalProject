@@ -661,6 +661,19 @@
        The cover rounds its own corners, so the grown cover has no
        square edges showing. */
     border-radius: 3px 5px 5px 3px;
+    /* 每一本书的盒子都是一样的尺寸。封面图有方的也有长的，
+       这里用 contain 让整张封面完整地显示出来，不裁掉书名，
+       露出来的空隙用封面自身的底色填上，看起来就是一本完整的书。
+       Every book box is the same size now. Some covers are square and
+       some are tall, so contain is used to show the whole cover without
+       cutting off the title. The gap left over is filled with the
+       cover's own colour, so it still reads as one whole book. */
+    object-fit: contain;
+    object-position: center top;
+    /* 底色跟封面本身的浅色接近，露出来的部分不会突兀
+       The backing is close to the pale colour of the covers, so the
+       strip left over does not stand out. */
+    background-color: #f4f1e8;
 }
 
 @media (hover: hover) and (pointer: fine) {
