@@ -215,14 +215,107 @@
        numbers and a few signs */
     var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".split("");
 
+    /* 标点符号：书名号、引号、书香符号，各种都有
+       Punctuation: book marks, quotes and bookish signs, a good spread of them */
+    var PUNCTUATION = "《》「」『』【】（）〈〉·…—～~、，,。.；;：:？！?!＆&＃#％%＊*＋+－-＝=／/＼\\｜|‖“”‘’".split("");
+
     /* 偶尔来一个特别一点的书香符号
        Every now and then a slightly more bookish sign */
-    var RARE_GLYPHS = "&*+·§¶†‡".split("");
+    var RARE_GLYPHS = "&*+·§¶†‡★☆✧✦❋❖◈◇◆▲▼◀▶※◇✦".split("");
+
+    /* ==========================================================================
+       第 4 部分之二：飘浮的书名
+       PART 4B: THE FLOATING BOOK TITLES
+       --------------------------------------------------------------------------
+       这个网站有 13 本书，每一本都有中文名和英文名。
+       这里把它们拆成一个个独立的词，各自漂在夜空里，
+       像那些字母和标点一样。
+
+       中文名和英文名不是绑在一起的，
+       "活着" 和 "To Live" 会各自漂，各自出现，各自消失。
+
+       This site has thirteen books, and every one of them has a Chinese
+       name and an English one. Here they are split into separate words,
+       each one drifting in the night sky on its own, like the letters and
+       the punctuation do.
+
+       The Chinese name and the English name are not tied together.
+       "活着" and "To Live" drift apart, each appearing on its own.
+       ========================================================================== */
+
+    /* ---- 中文书名 ---- */
+    var BOOK_TITLES_CN = [
+        "活着", "小王子", "人类简史", "平凡的世界", "人间失格",
+        "追风筝的人", "乡土中国", "消费社会", "国家与社会",
+        "高等数学", "数据结构", "计算机网络", "普通物理"
+    ];
+
+    /* ---- 英文书名 ---- */
+    var BOOK_TITLES_EN = [
+        "To Live", "The Little Prince", "Sapiens", "The Ordinary World",
+        "No Longer Human", "The Kite Runner", "From the Soil",
+        "The Consumer Society", "The Nation and Society", "Advanced Mathematics",
+        "Data Structures", "Computer Networks", "General Physics"
+    ];
+
+    /* 每一本书的字体：中文用宋体一类的衬线，英文用 Georgia
+       The face of each book: a serif for the Chinese, Georgia for the English */
+    var CN_FONT = "'Songti SC', 'STSong', 'SimSun', 'Noto Serif SC', serif";
+    var EN_FONT = "Georgia, 'Times New Roman', serif";
+
+    /* 一本书名是中文还是英文，决定用哪套字体
+       Whether a title is Chinese or English decides the face it uses */
+    function newBookTitle(spread) {
+        var isCn = Math.random() < 0.5;
+        var text = isCn ? pick(BOOK_TITLES_CN) : pick(BOOK_TITLES_EN);
+
+        return {
+            x: Math.random() * W,
+            y: spread ? Math.random() * H : H + 40,
+            /* 字号：书名比字母大一些，但也不能大到挡住正文
+               The size: bigger than a letter, but not so big that it covers
+               the text */
+            size: between(20, 40),
+            /* 上升速度：比字母慢，书名要慢慢飘
+               The speed of the rise: slower than the letters, a title drifts */
+            vy: -between(2.4, 6.5),
+            /* 左右摇曳的幅度
+               How far it sways to either side */
+            sway: between(14, 44),
+            swaySpeed: between(0.08, 0.20),
+            phase: Math.random() * Math.PI * 2,
+            /* 颜色：奶黄为主，白色点缀，中文书名偏暖一点
+               The colour: mostly cream gold with some white, and the
+               Chinese titles lean a little warmer */
+            color: isCn
+                ? (Math.random() < 0.55 ? COL.gold : COL.star)
+                : (Math.random() < 0.40 ? COL.star : COL.gold),
+            /* 透明度：比字母淡一点，书名是背景里的主角配角
+               The opacity: a little softer than the letters, a title is the
+               supporting lead of the background */
+            alpha: between(0.26, 0.58),
+            text: text,
+            isCn: isCn,
+            /* 轻微倾斜：字排版有点斜，才像手写的样子
+               A slight tilt, so the type looks a little handwritten */
+            tilt: between(-0.10, 0.10)
+        };
+    }
 
     function newWord(spread) {
-        var isRare = Math.random() < 0.16;
+        /* 三种来路：普通字母数字、标点符号、特别的书香符号
+           Three ways in: an ordinary letter or number, a punctuation mark,
+           or one of the rarer bookish signs */
+        var roll = Math.random();
+        var text;
 
-        var text = isRare ? pick(RARE_GLYPHS) : pick(GLYPHS);
+        if (roll < 0.52) {
+            text = pick(GLYPHS);
+        } else if (roll < 0.86) {
+            text = pick(PUNCTUATION);
+        } else {
+            text = pick(RARE_GLYPHS);
+        }
 
         return {
             x: Math.random() * W,
@@ -472,6 +565,7 @@
 
     var stars = [];
     var words = [];
+    var titles = [];
     var meteors = [];
     var rain = [];
 
@@ -499,13 +593,23 @@
             stars.push(newStar());
         }
 
-        /* ---- 漂浮的字母和数字 ---- */
-        var wordCount = Math.max(7, Math.round(16 * factor));
+        /* ---- 漂浮的字母、数字和标点符号 ---- */
+        var wordCount = Math.max(14, Math.round(34 * factor));
 
         words = [];
 
         for (var w = 0; w < wordCount; w++) {
             words.push(newWord(true));
+        }
+
+        /* ---- 飘浮的书名：中文和英文各自单独漂 ---- */
+        /* The floating titles: the Chinese and the English drift on their own */
+        var titleCount = Math.max(6, Math.round(14 * factor));
+
+        titles = [];
+
+        for (var t = 0; t < titleCount; t++) {
+            titles.push(newBookTitle(true));
         }
 
         /* ---- 像雨一样飘落的书页 ---- */
@@ -662,8 +766,8 @@
             drawRain(rain[rn]);
         }
 
-        /* ---- 漂浮的字母和数字 ---- */
-        /* The floating letters and numbers */
+        /* ---- 漂浮的字母、数字和标点符号 ---- */
+        /* The floating letters, numbers and punctuation */
         for (var w = 0; w < words.length; w++) {
             var word = words[w];
 
@@ -690,6 +794,42 @@
 
             ctx.fillStyle = "rgba(" + word.color + "," + word.alpha.toFixed(3) + ")";
             ctx.fillText(word.text, 0, 0);
+
+            ctx.restore();
+        }
+
+        /* ---- 飘浮的书名：中文和英文各自一个，独立漂动 ---- */
+        /* The floating book titles: the Chinese and the English drift apart */
+        for (var ti = 0; ti < titles.length; ti++) {
+            var title = titles[ti];
+
+            var titleOffsetX = Math.sin(time * title.swaySpeed + title.phase) * title.sway;
+
+            ctx.save();
+            ctx.translate(title.x + titleOffsetX, title.y);
+
+            /* 轻微倾斜，像手写排的
+               A slight tilt, as if it were set by hand */
+            ctx.rotate(title.tilt);
+
+            ctx.font = title.isCn
+                ? title.size.toFixed(0) + "px " + CN_FONT
+                : "italic " + title.size.toFixed(0) + "px " + EN_FONT;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            /* 一层柔光，书名在夜空上也立得住
+               A soft glow, so the title holds its own on the night sky */
+            ctx.shadowColor = "rgba(" + title.color + "," + (title.alpha * 0.70).toFixed(3) + ")";
+            ctx.shadowBlur = title.size * 0.55;
+
+            /* 一层淡淡的描边，让字更清楚
+               A faint outline, so the characters are clearer */
+            ctx.fillStyle = "rgba(" + title.color + "," + (title.alpha * 0.28).toFixed(3) + ")";
+            ctx.fillText(title.text, 1.4, 1.4);
+
+            ctx.fillStyle = "rgba(" + title.color + "," + title.alpha.toFixed(3) + ")";
+            ctx.fillText(title.text, 0, 0);
 
             ctx.restore();
         }
@@ -720,7 +860,43 @@
             if (word.y < -60) {
                 word.y = H + 60;
                 word.x = Math.random() * W;
-                word.text = Math.random() < 0.16 ? pick(RARE_GLYPHS) : pick(GLYPHS);
+
+                /* 重新挑一个字符出来：字母、数字、标点，都可能
+                   Pick a new character: a letter, a number, a sign */
+                var roll = Math.random();
+                var nextText;
+
+                if (roll < 0.52) {
+                    nextText = pick(GLYPHS);
+                } else if (roll < 0.86) {
+                    nextText = pick(PUNCTUATION);
+                } else {
+                    nextText = pick(RARE_GLYPHS);
+                }
+
+                word.text = nextText;
+            }
+        }
+
+        /* ---- 书名也慢慢往上飘，飘出画面就从底下回来 ---- */
+        /* The titles drift up as well, and come back from the bottom once
+           they have left the screen */
+        for (var ti = 0; ti < titles.length; ti++) {
+            var title = titles[ti];
+
+            title.y += title.vy * dt;
+
+            if (title.y < -60) {
+                title.y = H + 60;
+                title.x = Math.random() * W;
+
+                /* 中文名和英文名各自重新挑一个，中英文不绑定
+                   Pick a new title, Chinese or English, never both at once */
+                var isCn = Math.random() < 0.5;
+
+                title.isCn = isCn;
+                title.text = isCn ? pick(BOOK_TITLES_CN) : pick(BOOK_TITLES_EN);
+                title.tilt = between(-0.10, 0.10);
             }
         }
 

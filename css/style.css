@@ -3006,9 +3006,9 @@ h3 .en-text {
     max-width: none;
     margin-bottom: 18px;
     color: #ffffff;
-    font-size: 40px;
+    font-size: 44px;
     line-height: 1.35;
-    font-weight: 700;
+    font-weight: 800;
     /* 文字上的柔光，让白字在深蓝底上更有层次 */
     /* A soft glow, so the white heading has some depth on the dark blue */
     text-shadow: 0 2px 18px rgba(42, 127, 212, 0.45);
@@ -3017,7 +3017,7 @@ h3 .en-text {
 /* 标题里的英文：金色，和中文形成层次 */
 .hero-text-col h2 .en-text {
     color: #f5c86b;
-    font-weight: 700;
+    font-weight: 800;
 }
 
 /* 介绍段落：去掉白底板，改为半透明玻璃块 */
@@ -3033,8 +3033,8 @@ h3 .en-text {
     margin-bottom: 24px;
     color: #e8f1fb;
     font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-    font-weight: 400;
-    font-size: 16.5px;
+    font-weight: 600;
+    font-size: 18.5px;
     line-height: 1.95;
     /* 玻璃块的模糊效果 */
     /* The blur that makes the panel read as glass */
@@ -3044,8 +3044,8 @@ h3 .en-text {
 
 /* 段落里的英文：稍微淡一点 */
 .hero-text-col p .en-text {
-    color: #b9cde4;
-    font-weight: 400;
+    color: #cfe0f2;
+    font-weight: 600;
 }
 
 /* ---- 按钮：保留"我要登记交换"，改成金色实心 ---- */
@@ -3241,8 +3241,10 @@ h3 .en-text {
 
 /* 封底上的书名 */
 .hero-ring-back-title {
-    font-size: 15px;
-    font-weight: 700;
+    /* 放大加粗，让书名在封底上一眼就看得清
+       Bigger and bolder, so the title reads at once on the back cover */
+    font-size: 19px;
+    font-weight: 800;
     letter-spacing: 1px;
     line-height: 1.4;
 }
@@ -3250,8 +3252,10 @@ h3 .en-text {
 /* 封底上的英文 */
 .hero-ring-back-title .en-text {
     display: block;
-    font-size: 11px;
-    font-weight: 500;
+    /* 英文也跟着放大
+       The English grows as well */
+    font-size: 14px;
+    font-weight: 700;
     color: #a8c4e2;
     margin-left: 0;
     margin-top: 3px;
@@ -3264,7 +3268,10 @@ h3 .en-text {
 
 /* 封底上的一句话 */
 .hero-ring-back-note {
-    font-size: 10.5px;
+    /* 放大一点，小字太看不清
+       A little bigger, the small type could not be read */
+    font-size: 13px;
+    font-weight: 500;
     color: #7f9cbd;
     letter-spacing: 0.5px;
     line-height: 1.6;
@@ -3289,8 +3296,10 @@ h3 .en-text {
     padding: 30px 12px 12px;
     background: linear-gradient(to top, rgba(5, 15, 30, 0.95) 0%, rgba(5, 15, 30, 0) 100%);
     color: #ffffff;
-    font-size: 13.5px;
-    font-weight: 700;
+    /* 放大加粗，卡片下方的书名要醒目
+       Bigger and bolder, the title under the card has to stand out */
+    font-size: 18px;
+    font-weight: 800;
     text-align: center;
     letter-spacing: 0.4px;
     backface-visibility: hidden;
@@ -3299,8 +3308,10 @@ h3 .en-text {
 /* 标签里的英文 */
 .hero-ring-label .en-text {
     display: block;
-    font-size: 11px;
-    font-weight: 500;
+    /* 英文也跟着放大
+       The English grows as well */
+    font-size: 14px;
+    font-weight: 700;
     color: #a8c4e2;
     margin-left: 0;
     margin-top: 1px;
@@ -3342,7 +3353,10 @@ h3 .en-text {
     top: 18px;
     text-align: center;
     color: #8fb0d4;
-    font-size: 11.5px;
+    /* 放大加粗，编号要一眼就看到
+       Bigger and bolder, the count has to be seen at once */
+    font-size: 15px;
+    font-weight: 700;
     letter-spacing: 1.2px;
     font-variant-numeric: tabular-nums;
 }
@@ -3389,16 +3403,21 @@ h3 .en-text {
     right: 0;
     /* 往下挪，让它离开进度条，不会盖住封面 */
     /* Pushed down, so it sits clear of the progress bar */
-    bottom: -62px;
+    bottom: -68px;
     text-align: center;
-    color: #9fb8d4;
-    font-size: 12px;
+    color: #c3d8f0;
+    /* 放大加粗，这一行是展示台的核心说明
+       Bigger and bolder, this line is the main caption of the stage */
+    font-size: 17px;
+    font-weight: 700;
     letter-spacing: 0.5px;
+    text-shadow: 0 2px 10px rgba(5, 15, 30, 0.85);
 }
 
 .hero-stage-caption .en-text {
-    color: #7f9cbd;
+    color: #9fb8d4;
     font-size: 0.92em;
+    font-weight: 600;
 }
 
 .hero-stage-caption .en-text::before {
