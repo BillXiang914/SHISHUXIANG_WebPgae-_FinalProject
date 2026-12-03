@@ -19,9 +19,31 @@
     <link rel="stylesheet" href="css/style.css?v=1921841">
     <!-- 动效层  |  The motion layer -->
     <link rel="stylesheet" href="css/motion.css?v=20">
+    <!-- 动态背景层  |  The dynamic background layer -->
+    <link rel="stylesheet" href="css/background.css?v=1">
 </head>
 
 <body>
+    <!-- ============================================================
+         动态背景层：固定在视口最底层，不拦截任何点击
+         THE DYNAMIC BACKGROUND LAYER
+         ------------------------------------------------------------
+           这一层永远在所有内容之下（z-index:-1），
+           而且不接收指针事件（pointer-events:none），
+           所以文字、卡片、按钮的交互完全不受影响。
+
+           This layer always stays under all the content (z-index:-1) and it
+           takes no pointer events (pointer-events:none), so the text, the
+           cards and the buttons are not affected at all.
+         ============================================================ -->
+    <div id="bg-scene" aria-hidden="true">
+        <span class="bg-page p1"></span>
+        <span class="bg-page p2"></span>
+        <span class="bg-page p3"></span>
+        <span class="bg-page p4"></span>
+        <canvas id="bg-canvas"></canvas>
+    </div>
+
     <!-- ==================================================================
          区块一：顶部导航栏
          BLOCK 1: HEADER / NAVIGATION BAR
@@ -92,6 +114,8 @@
     <script src="js/main.js?v=39331" defer></script>
     <!-- 动效脚本  |  The motion script -->
     <script src="js/motion.js?v=17" defer></script>
+    <!-- 背景脚本  |  The background script -->
+    <script src="js/background.js?v=1" defer></script>
 </body>
 
 </html>
