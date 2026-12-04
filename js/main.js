@@ -341,6 +341,88 @@ function initCategoryFilter() {
 
 
 /* ==========================================================================
+   第 4b 个功能：让每一类书铺满整行
+   FEATURE 4b: EVERY GROUP FILLS THE WHOLE ROW
+   --------------------------------------------------------------------------
+   文学类有五本，社会类和学科教材各有四本。
+   网格的列数要跟着每一类的书本数走：
+   几本书就几列，每一列一样宽，整行铺满，右边不留空白。
+
+   Literature holds five books, Social Science and Course Books four each.
+   The number of columns follows the number of books in each group: as
+   many columns as there are books, every column the same width, so the
+   row is filled right to the edge.
+
+   --------------------------------------------------------------------------
+   列数不能写死在 CSS 里，因为每一类的书本数不一样，
+   而且屏幕变窄的时候列数还要再降下去。
+   所以这里用 JavaScript 算：先看看这一类有几本书，
+   再看看现在屏幕有多宽，取两者中较小的那个列数。
+
+   The number of columns cannot be written into the CSS, because each
+   group holds a different number of books and the number has to come
+   down further as the screen gets narrower. So it is worked out here:
+   count the books in the group, look at how wide the screen is now, and
+   take whichever of the two is the smaller.
+   ========================================================================== */
+function initGridFillRow() {
+    var grids = document.querySelectorAll(".book-grid");
+
+    if (grids.length === 0) {
+        return;
+    }
+
+    /* 根据屏幕宽度定出最多能排几列  */
+    /* The most columns that fit on the screen */
+    function maxColumns() {
+        if (window.innerWidth <= 640) {
+            return 1;
+        }
+
+        if (window.innerWidth <= 860) {
+            return 2;
+        }
+
+        if (window.innerWidth <= 1080) {
+            return 3;
+        }
+
+        return 5;
+    }
+
+    /* 给每一个网格定列数  */
+    /* Work out the column count for every grid */
+    function update() {
+        var limit = maxColumns();
+
+        for (var i = 0; i < grids.length; i++) {
+            var grid = grids[i];
+
+            // 这一类有几本书
+            // How many books this group holds
+            var books = grid.querySelectorAll(".book-grid-card").length;
+
+            if (books === 0) {
+                continue;
+            }
+
+            // 本数和屏幕宽度上限里取小的那个
+            // The smaller of the number of books and the screen limit
+            var cols = Math.min(books, limit);
+
+            grid.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+        }
+    }
+
+    update();
+
+    // 窗口大小变了要重新算
+    // Work it out again when the window changes size
+    window.addEventListener("resize", update);
+}
+
+
+/* ==========================================================================
    第 5 个功能：书籍分类与下方书单联动
    FEATURE 5: THE CATEGORY DROPDOWNS FILTERS THE BOOK LIST
    --------------------------------------------------------------------------
@@ -2065,6 +2147,10 @@ function startEverything() {
     // 书单页专用
     // Catalogue page only
     initCategoryFilter();
+
+    // 书单页专用：每一类书铺满整行
+    // Catalogue page only: every group fills the whole row
+    initGridFillRow();
 
     // 留言板页专用：分类与书单联动
     // Message board page only: the category filters the book list

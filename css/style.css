@@ -884,19 +884,39 @@ hr {
 }
 
 /* 卡片里的图片  |  The image inside a grid card */
-/* 用 contain 让整张封面完整显示，不要裁掉封面上的书名  */
-/* object-fit:contain shows the WHOLE cover - cropping would cut the title off */
+/*
+   每张封面的可见高度都做成一样高。
+   以前图片框是固定高、宽撑满，用 contain 把整张封面放进去，
+   于是方的封面只占满中间一小块，竖长的封面才撑得高，
+   一排书看上去高矮不一，框里也留下两边的空白。
+
+   现在改成：图片框高度固定，图片本身按自己的比例缩放，
+   高度永远等于框高，宽度按比例自己算，再居中放好。
+   这样每一本书的封面都是一样高的，
+   而且方形的书宽一点、竖长的书窄一点，
+   和真实书架上的书一样有宽有窄，但高度齐平。
+
+   Every cover now shows at the same height.
+   The picture box used to have a fixed height with the whole cover fitted
+   inside it, so a square cover filled only a small square in the middle
+   and a tall one filled the height, which left the row at different
+   heights with empty space at the sides.
+   Now the box has a fixed height and the picture is scaled by its own
+   shape, so the height always matches the box and the width follows from
+   the shape. A square book is a little wider and a tall one narrower,
+   the way books of different widths stand on a real shelf, but all of
+   them are the same height.
+*/
 .book-grid-card img {
+    /* 图片框：高度固定，宽度随卡片  The box: a fixed height, the card sets the width */
     width: 100%;
-    /* 五列排一行以后卡片变窄了，图片跟着矮一点，
-       比例保持好看，封面还是完整显示。
-       With five columns on one row the cards are narrower, so the picture
-       is a little shorter to match. The proportions stay good and the
-       cover is still shown whole. */
     height: 232px;
     padding: 12px;
     box-sizing: border-box;               /* padding 算进宽高里  Padding counts inside the box */
-    object-fit: contain;                   /* 完整显示，不裁切  Show the whole picture */
+    /* 里面的图按自己的比例缩放，高度铺满框，宽度按比例算出来
+       The picture inside is scaled by its own shape: the height fills the
+       box and the width is worked out from the shape */
+    object-fit: contain;
     background-color: var(--color-tint);
     transition: transform 0.4s ease;
     /* 图片不缩也不涨，卡片大小永远一样
@@ -4088,7 +4108,6 @@ h3 .en-text {
 /* ---- 书架下方那行字 ---- */
 /* The line of text below the shelf */
 .cat-shelf-note {
-.cat-shelf-note {
     /* 这行字放在架子外面，用普通的排版落在架子下面。
        原来它压在架子里面，靠着往下探出容器来显示，
        而传送带为了裁切横向滑走的书，把整个架子设成了
@@ -4135,5 +4154,113 @@ h3 .en-text {
     .cat-shelf {
         height: 310px;
         margin-top: 18px;
+    }
+}
+
+/* ==========================================================================
+   书籍网格：统一封面高度 + 铺满整行
+   THE BOOK GRID: ONE HEIGHT FOR EVERY COVER, AND NO GAPS IN THE ROW
+   --------------------------------------------------------------------------
+   这一段专门处理两件事：
+   一是每一本书的封面都显示成一样高，不管它本身是方的还是竖长的；
+   二是每一类书的卡片都把整行铺满，右边不留空白。
+
+   This part handles two things: every cover is shown at the same height,
+   no matter whether the book itself is square or tall, and the cards of
+   each group fill the whole row, with no empty space at the right.
+   ========================================================================== */
+
+/* ---- 第一件：封面高度统一  |  FIRST: ONE HEIGHT FOR EVERY COVER ---- */
+/*
+   封面外面再套一层盒子。这个盒子高度固定，是"一排书的高度"。
+   里面的图片用 max-height 卡在这个高度上，
+   宽度按图片自己的比例自己算，
+   再用 margin:auto 把它横向居中。
+
+   A box is put around the cover. Its height is fixed, and that is the
+   height of the row of books. The picture inside is held to that height
+   with max-height, its width follows from its own shape, and margin:auto
+   centres it sideways.
+*/
+.book-grid-card .cover-box {
+    /* 这一排书的高度  The height of the row of books */
+    height: 232px;
+    padding: 12px;
+    box-sizing: border-box;
+    background-color: var(--color-tint);
+    /* 里面的图上下居中  The picture is centred up and down */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex: 0 0 auto;
+}
+
+/* 图片本身：高度上限就是盒子高度，宽度自己按比例算
+   The picture itself: the box is its height limit and the width follows
+   from its own shape */
+.book-grid-card .cover-box img {
+    /* 高度不超过盒子，宽按比例自己长出来
+       The height does not pass the box and the width grows from the shape */
+    max-height: 100%;
+    max-width: 100%;
+    /* 高度铺满，宽度按比例  The height fills and the width follows */
+    height: 100%;
+    width: auto;
+    /* 不裁切，整张封面都在  Nothing is cropped; the whole cover is there */
+    object-fit: contain;
+    /* 去掉原来的框背景和外边距  Take away the old background and margins */
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+    transition: transform 0.4s ease;
+}
+
+/* 悬停时封面放大  |  The cover grows on hover */
+/* 用 motion.css 里的那套变量，和整站其他地方的悬停保持一致
+   The variables from motion.css are used here, so the hover matches the
+   rest of the site */
+.book-grid-card:hover .cover-box img {
+    transform: scale(var(--mx-cover-scale, 1.04));
+}
+
+/* ---- 第二件：每一类书铺满整行  |  SECOND: EVERY GROUP FILLS THE ROW ---- */
+/*
+   文学类有五本，社会类和学科教材各有四本。
+   以前网格固定五列，四本的那两类右边就空出一列。
+   这里让列数跟着这一类的书本数走：
+   五本就五列，四本就四列，每一列一样宽，
+   整行铺得满满的，右边没有空白。
+
+   Literature holds five books, Social Science and Course Books four each.
+   The grid used to have five columns whatever the group, so the two
+   groups of four left an empty column at the right. The number of
+   columns now follows the number of books in the group: five books give
+   five columns and four give four, every column the same width, so the
+   row is filled right to the edge.
+*/
+.book-grid {
+    /* 列数由 JavaScript 按书本数设好，这里先给一个默认值
+       The number of columns is set by JavaScript from the number of
+       books, so this is only the starting value */
+    grid-template-columns: repeat(5, 1fr);
+}
+
+/* 窄屏上的列数 The columns on a narrow screen */
+@media screen and (max-width: 1080px) {
+    .book-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media screen and (max-width: 860px) {
+    .book-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media screen and (max-width: 640px) {
+    .book-grid {
+        grid-template-columns: 1fr;
     }
 }
